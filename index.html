@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiểm tra cuối HK1 — Tin học 12</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f2f5f9; color: #1c2733; font-size: 17px; line-height: 1.55; }
+  .wrap { max-width: 920px; margin: 0 auto; padding: 20px 16px 60px; }
+  header { text-align: center; margin-bottom: 24px; }
+  header h1 { margin: 6px 0 4px; font-size: 28px; color: #0b5394; }
+  header p { margin: 2px 0; color: #555; font-size: 16px; }
+  .card { background: #fff; border: 1px solid #d7e0ea; border-radius: 12px; padding: 22px; margin-bottom: 18px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+  .card h2 { margin-top: 0; font-size: 20px; color: #0b5394; }
+  label.lbl { display: block; font-weight: bold; margin: 14px 0 6px; }
+  input[type=text], input[type=password], select, textarea {
+    width: 100%; padding: 12px; font-size: 17px; border: 1.5px solid #b9c6d4; border-radius: 8px; background: #fff; color: #1c2733;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: #0b5394; box-shadow: 0 0 0 3px rgba(11,83,148,.15); }
+  .test-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 640px) { .test-cards { grid-template-columns: 1fr; } }
+  .test-card { display: block; border: 2px solid #b9c6d4; border-radius: 12px; padding: 16px; cursor: pointer; background: #fbfdff; }
+  .test-card:hover { border-color: #0b5394; }
+  .test-card input { margin-right: 8px; transform: scale(1.3); }
+  .test-card b { font-size: 18px; color: #0b5394; }
+  .test-card span { display: block; margin-top: 6px; color: #444; font-size: 15px; }
+  .test-card:has(input:checked) { border-color: #0b5394; background: #e8f1fa; }
+  .rules { background: #fff8e1; border: 1px solid #f0d48a; border-radius: 10px; padding: 14px 18px; font-size: 16px; }
+  .rules li { margin: 5px 0; }
+  .btn { display: inline-block; border: none; border-radius: 10px; padding: 14px 28px; font-size: 18px; font-weight: bold; cursor: pointer; background: #0b5394; color: #fff; }
+  .btn:hover { background: #084273; }
+  .btn:disabled { background: #9db3c7; cursor: not-allowed; }
+  .btn-danger { background: #b3261e; }
+  .btn-danger:hover { background: #8f1d17; }
+  .btn-secondary { background: #e8eef4; color: #0b5394; border: 1px solid #b9c6d4; }
+  .center { text-align: center; }
+  .muted { color: #666; font-size: 15px; }
+  .err { color: #b3261e; font-weight: bold; margin-top: 10px; }
+  .hidden { display: none !important; }
+  .linklike { background: none; border: none; color: #0b5394; text-decoration: underline; cursor: pointer; font-size: 15px; padding: 6px; }
+
+  /* --- Màn hình thi --- */
+  .topbar { position: sticky; top: 0; z-index: 20; background: #0b5394; color: #fff; border-radius: 12px; padding: 12px 16px; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .topbar .timer { font-size: 30px; font-weight: bold; letter-spacing: 1px; }
+  .topbar .timer.low { color: #ffb4ab; }
+  .topbar .info { font-size: 16px; }
+  .topbar .btn { padding: 10px 18px; font-size: 16px; }
+  .warn { background: #fdecea; border: 2px solid #b3261e; color: #7a1a14; border-radius: 10px; padding: 14px 18px; font-size: 17px; font-weight: bold; margin-bottom: 14px; }
+  .nav { position: sticky; top: 86px; z-index: 15; background: #fff; border: 1px solid #d7e0ea; border-radius: 12px; padding: 10px 12px; margin-bottom: 16px; }
+  .nav .nav-title { font-weight: bold; font-size: 15px; color: #0b5394; margin-bottom: 8px; }
+  .nav button { min-width: 40px; height: 40px; margin: 3px; font-size: 15px; font-weight: bold; border-radius: 8px; border: 1.5px solid #b9c6d4; background: #fff; color: #1c2733; cursor: pointer; }
+  .nav button.done { background: #0b5394; border-color: #0b5394; color: #fff; }
+  .nav button.current { outline: 3px solid #f0b429; }
+  .q { background: #fff; border: 1px solid #d7e0ea; border-radius: 12px; padding: 20px; margin-bottom: 16px; }
+  .q .q-head { font-weight: bold; font-size: 18px; color: #0b5394; margin-bottom: 8px; }
+  .q .stem { font-size: 18px; margin-bottom: 12px; }
+  .opt { display: block; padding: 10px 12px; border: 1.5px solid #d7e0ea; border-radius: 9px; margin: 8px 0; cursor: pointer; font-size: 17px; }
+  .opt:hover { border-color: #0b5394; background: #f2f7fc; }
+  .opt input { margin-right: 10px; transform: scale(1.25); }
+  .opt:has(input:checked) { border-color: #0b5394; background: #e8f1fa; }
+  .ctx { background: #eef4fa; border-left: 5px solid #0b5394; padding: 12px 16px; border-radius: 6px; font-size: 17px; margin-bottom: 12px; }
+  .ds-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid #e3e9f0; padding: 12px 4px; }
+  .ds-row .st-text { flex: 1 1 420px; font-size: 17px; }
+  .ds-row .st-choice { white-space: nowrap; font-size: 17px; }
+  .ds-row .st-choice label { margin-left: 14px; cursor: pointer; }
+  .ds-row .st-choice input { transform: scale(1.25); margin-right: 6px; }
+  textarea.practical { min-height: 180px; font-family: Consolas, "Courier New", monospace; font-size: 16px; }
+  .big-score { font-size: 44px; font-weight: bold; color: #0b5394; margin: 10px 0; }
+  table.res { width: 100%; border-collapse: collapse; font-size: 15px; }
+  table.res th, table.res td { border: 1px solid #c9d4e0; padding: 8px; text-align: left; vertical-align: top; }
+  table.res th { background: #e8f1fa; color: #0b5394; }
+  table.res tr:nth-child(even) td { background: #f7fafc; }
+  .scroll-x { overflow-x: auto; }
+  details summary { cursor: pointer; color: #0b5394; font-weight: bold; }
+  details pre { white-space: pre-wrap; word-break: break-word; background: #f2f5f9; padding: 10px; border-radius: 8px; font-size: 14px; }
+
+  .btn,.opt,.ds-row label,.nav button{min-height:48px}
+  .opt{display:flex;align-items:center;gap:8px}
+  #modalOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+  #modalBox{background:#fff;color:#1c2733;border-radius:14px;max-width:480px;width:100%;padding:24px;font-size:18px}
+  #modalBox .row{display:flex;gap:12px;justify-content:flex-end;margin-top:20px;flex-wrap:wrap}
+  @media (min-width:1400px){body{font-size:20px}.wrap{max-width:1100px}}
+  @media (max-width:640px){.topbar{flex-wrap:wrap}.btn{padding:14px 18px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>Kiểm tra cuối học kì I — Tin học 12</h1>
+    <p>Trường THPT Giá Rai &bull; Làm bài trên máy tính &bull; Thời gian: 45 phút</p>
+  </header>
+
+  <!-- ================= MÀN HÌNH BẮT ĐẦU ================= -->
+  <div id="screen-start">
+    <div class="card">
+      <h2>1. Chọn mã đề (theo hướng dẫn của giáo viên)</h2>
+      <div class="test-cards">
+        <label class="test-card">
+          <input type="radio" name="test" value="tin12-cuoi-hk1-m1" checked>
+          <b>Mã 1</b>
+          <span>24 câu trắc nghiệm + 4 câu Đúng/Sai (mỗi câu 4 ý), 45 phút. Thang điểm 10.</span>
+        </label>
+        <label class="test-card">
+          <input type="radio" name="test" value="tin12-cuoi-hk1-m2">
+          <b>Mã 2</b>
+          <span>24 câu trắc nghiệm + 4 câu Đúng/Sai (mỗi câu 4 ý), 45 phút. Thang điểm 10.</span>
+        </label>
+        <label class="test-card">
+          <input type="radio" name="test" value="tin12-cuoi-hk1-m3">
+          <b>Mã 3</b>
+          <span>24 câu trắc nghiệm + 4 câu Đúng/Sai (mỗi câu 4 ý), 45 phút. Thang điểm 10.</span>
+        </label>
+        <label class="test-card">
+          <input type="radio" name="test" value="tin12-cuoi-hk1-m4">
+          <b>Mã 4</b>
+          <span>24 câu trắc nghiệm + 4 câu Đúng/Sai (mỗi câu 4 ý), 45 phút. Thang điểm 10.</span>
+        </label>
+      </div>
+
+      <label class="lbl" for="hoTen">2. Họ và tên học sinh</label>
+      <input type="text" id="hoTen" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off">
+
+      <label class="lbl" for="lop">3. Lớp</label>
+      <select id="lop"></select>
+
+      <div class="rules" style="margin-top:18px">
+        <b>Quy định làm bài:</b>
+        <ul>
+          <li>Thời gian làm bài: <b>45 phút</b>. Hết giờ hệ thống tự nộp bài.</li>
+          <li><b>Không chuyển tab, không rời khỏi cửa sổ làm bài.</b> Mỗi lần rời khỏi được tính 1 lần vi phạm.</li>
+          <li>Bài làm ở chế độ <b>toàn màn hình</b>. Thoát toàn màn hình cũng được tính 1 lần vi phạm.</li>
+          <li><b>3 lần vi phạm sẽ tự nộp bài</b> và bài được đánh dấu <b>VI PHẠM</b>.</li>
+          <li>Mỗi học sinh chỉ làm bài <b>1 lần duy nhất</b>.</li>
+          <li>Nộp bài xong chỉ hiện thông báo đã nộp; <b>điểm do giáo viên công bố sau</b>.</li>
+        </ul>
+      </div>
+
+      <div class="center" style="margin-top:20px">
+        <button class="btn" id="btnStart" onclick="batDauLamBai()">Bắt đầu làm bài</button>
+        <div class="err hidden" id="startError"></div>
+      </div>
+    </div>
+  </div>
+    </div>
+  </div>
+
+  <!-- ================= MÀN HÌNH THI ================= -->
+  <div id="screen-exam" class="hidden">
+    <div class="topbar">
+      <div>
+        <div class="timer" id="timer">45:00</div>
+        <div class="info" id="examInfo"></div>
+      </div>
+      <div class="info" id="progress">Đã làm 0/0 câu</div>
+      <div class="info" id="violInfo">Vi phạm: 0 lần</div>
+      <button class="btn btn-secondary" type="button" onclick="vaoToanManHinh()">Toàn màn hình</button>
+      <button class="btn btn-danger" id="btnSubmit" onclick="nopBai(true)">Nộp bài</button>
+    </div>
+
+    <div class="warn hidden" id="warnBanner"></div>
+
+    <div class="nav" id="navigator">
+      <div class="nav-title">Câu hỏi — bấm số để chuyển nhanh:</div>
+      <div id="navButtons"></div>
+    </div>
+
+    <div id="examArea"></div>
+
+    <div class="center" style="margin-top:10px">
+      <button class="btn btn-danger" id="btnSubmit2" onclick="nopBai(true)">Nộp bài</button>
+    </div>
+  </div>
+
+  <!-- ================= MÀN HÌNH KẾT QUẢ ================= -->
+  <div id="screen-result" class="hidden">
+    <div class="card center">
+      <h2>Đã nộp bài thành công</h2>
+      <p id="resultWho" class="muted"></p>
+      <div id="resultScore"></div>
+      <p id="resultViol" class="muted"></p>
+      <p>Bài làm đã được ghi nhận. Điểm sẽ do giáo viên công bố sau.</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+var LOP_THEO_DE = {
+  'tin12-cuoi-hk1-m1': ['12T7', '12T8', '12T9', '12T10'],
+  'tin12-cuoi-hk1-m2': ['12T7', '12T8', '12T9', '12T10'],
+  'tin12-cuoi-hk1-m3': ['12T7', '12T8', '12T9', '12T10'],
+  'tin12-cuoi-hk1-m4': ['12T7', '12T8', '12T9', '12T10']
+};
+var TEN_MA_DE = {
+  'tin12-cuoi-hk1-m1': 'Mã 1', 'tin12-cuoi-hk1-m2': 'Mã 2',
+  'tin12-cuoi-hk1-m3': 'Mã 3', 'tin12-cuoi-hk1-m4': 'Mã 4'
+};
+var LETTERS = ['A', 'B', 'C', 'D'];
+var MAX_VIOLATIONS = 3;
+
+var state = {
+  testId: 'tin12-cuoi-hk1-m1',
+  hoTen: '',
+  lop: '',
+  attemptId: null,
+  durationSeconds: 2700,
+  remaining: 2700,
+  timerId: null,
+  mcq: [],
+  ds: [],
+  practical: null,
+  totalQuestions: 0,
+  violations: 0,
+  lastViolationAt: 0,
+  submitted: false,
+  examActive: false
+};
+
+function $(id) { return document.getElementById(id); }
+
+
+var ENDPOINT_URL = "https://script.google.com/macros/s/AKfycbz_QVsY59seKWkJm8zg_BKT7ep-7CWc0QMb-xEI7wqn4iHEmNtL1eF76pQuGgqwEMS0/exec";
+var TOKEN_GH = "gh-tin12-3fd7df35bbc295be";
+var BANK = {"tin12-cuoi-hk1-m1": {"test": "tin12-cuoi-hk1-m1", "title": "Thi cuối HK1 Tin 12 — Mã 1 (phân hoá 70% đề cương / 30% bên ngoài, 17/12/2026)", "duration_minutes": 45, "part1": [{"id": "C12", "lesson": "Bài 9", "level": "VD", "stem": "Trang lịch thi đấu bóng đá của xóm dùng mã: <ol type=\"A\" start=\"3\"><li>Đội Sen</li><li>Đội Lúa</li></ol>. Hai đội hiển thị được đánh dấu thế nào?", "options": ["Đội Sen đánh dấu c, Đội Lúa đánh dấu d tiếp theo.", "Đội Sen đánh dấu C, Đội Lúa đánh dấu D tiếp theo.", "Đội Sen đánh dấu A, Đội Lúa đánh dấu B tiếp theo.", "Đội Sen đánh dấu 3, Đội Lúa đánh dấu 4 tiếp theo."], "correct": 1}, {"id": "C13", "lesson": "Bài 9", "level": "VD", "stem": "Cửa hàng tạp hoá làm bảng doanh thu trên trang web: ô tiêu đề “Doanh thu tuần” cần gộp bốn cột trên cùng một hàng. Cách viết nào đúng?", "options": ["<th colrow=\"4\">Doanh thu tuần</th> ở hàng đầu bảng.", "<th colspan=\"4\">Doanh thu tuần</th> ở hàng đầu bảng.", "<th rowspan=\"4\">Doanh thu tuần</th> ở hàng đầu bảng.", "<td colspan=\"4\">Doanh thu tuần</td> ở hàng đầu bảng."], "correct": 1}, {"id": "C21", "lesson": "Bài 13", "level": "NB", "stem": "Cách nào dùng để áp dụng một tệp CSS cho nhiều trang web cùng lúc?", "options": ["Viết lại mẫu CSS trong từng tệp HTML riêng.", "CSS trong viết trong thẻ <style> ở <head>.", "CSS nội tuyến viết trong thuộc tính style của thẻ.", "CSS ngoài viết trong một tệp CSS riêng biệt."], "correct": 3}, {"id": "C10", "lesson": "Bài 8", "level": "TH", "stem": "Muốn một đoạn văn vừa có chữ màu đỏ vừa có cỡ chữ 15px, cách viết nào đúng?", "options": ["<p color=\"red\" font-size=\"15px\">Đoạn văn bản</p>.", "<p style=\"color=red;font-size=15px\">Đoạn văn bản</p>.", "<p style=\"color:red;font-size:15px\">Đoạn văn</p>.", "<p style=\"color:red, font-size:15px\">Đoạn văn bản</p>."], "correct": 2}, {"id": "C17", "lesson": "Bài 11", "level": "NB", "stem": "Thuộc tính nào của thẻ <img> là thuộc tính bắt buộc phải có?", "options": ["alt — văn bản thay thế cho ảnh cần hiển thị.", "height — chiều cao hiển thị của tệp ảnh.", "width — chiều rộng hiển thị của tệp ảnh.", "src — đường dẫn tới tệp ảnh cần hiển thị."], "correct": 3}, {"id": "C15", "lesson": "Bài 10", "level": "TH", "stem": "Đường dẫn nào sau đây là đường dẫn tương đối dùng cho liên kết trong cùng website?", "options": ["sach_moi/gioi_thieu/bai_1.html trong cùng website.", "http://truong.edu.vn/tin/bai.html trong cùng website.", "https://example.com/bai/bai_1.html trong cùng website.", "https://thuvien.vn/sach/moi.html trong cùng website."], "correct": 0}, {"id": "C16", "lesson": "Bài 10", "level": "VD", "stem": "Trang web thư viện xã có mục lịch mở cửa đặt id=\"lich-mo-cua\". Muốn tạo liên kết ở đầu trang tới đúng mục đó ngay trong cùng trang, cần viết thế nào?", "options": ["<a href=\"lich-mo-cua\">Lịch mở cửa</a> ở đầu trang web.", "<a href=\"#lich-mo-cua\">Lịch mở cửa</a> ở đầu trang.", "<a id=\"#lich-mo-cua\">Lịch mở cửa</a> ở đầu trang web.", "<a href=\"thu_vien.html#\">Lịch mở cửa</a> ở đầu trang."], "correct": 1}, {"id": "C14", "lesson": "Bài 10", "level": "NB", "stem": "Thẻ và thuộc tính nào dùng để tạo siêu liên kết trong HTML?", "options": ["Thẻ <href> với thuộc tính a để tạo liên kết.", "Thẻ <link> với thuộc tính src để tạo liên kết.", "Thẻ <a> với thuộc tính href để tạo liên kết.", "Thẻ <a> với thuộc tính url để tạo liên kết."], "correct": 2}, {"id": "C4", "lesson": "Bài 6", "level": "NB", "stem": "Không gian mạng được định nghĩa trong bài học là gì?", "options": ["Môi trường được tạo ra nhờ sử dụng mạng máy tính.", "Một mạng xã hội cụ thể như Facebook hoặc Zalo.", "Trò chơi trực tuyến có nhiều người cùng tham gia.", "Phòng máy tính của nhà trường dùng để học Tin học."], "correct": 0}, {"id": "C22", "lesson": "Bài 13", "level": "TH", "stem": "Cho mẫu CSS: h1, h2 {color: red;}. Nhận định nào đúng về hai phần của mẫu định dạng này?", "options": ["Bộ chọn là h1, h2; vùng mô tả là {color: red;} đặt sau bộ chọn.", "Bộ chọn là h1; vùng mô tả là h2, hai thẻ cách nhau bằng dấu phẩy.", "Bộ chọn là {color: red;}; vùng mô tả là h1, h2 đặt trước dấu ngoặc.", "Bộ chọn là color; vùng mô tả là red, cách nhau bằng dấu hai chấm."], "correct": 0}, {"id": "C24", "lesson": "Bài 13", "level": "VD", "stem": "Trang bảng giá của cửa hàng điện máy có CSS: p {color: blue;} .gia {color: green;} và mã <p class=\"gia\" style=\"color: orange;\">Giá: 50.000 đồng</p>. Dòng giá hiển thị màu gì?", "options": ["Màu xanh lá theo bộ chọn lớp .gia trong tệp CSS.", "Màu cam theo CSS nội tuyến trong thuộc tính style.", "Màu xanh dương theo bộ chọn thẻ p trong tệp CSS.", "Màu mặc định vì ba mẫu định dạng xung đột với nhau."], "correct": 1}, {"id": "C3", "lesson": "Bài 3", "level": "TH", "stem": "Một máy tính gửi dữ liệu tới một máy khác trong cùng LAN. Điểm khác nhau cơ bản giữa hub và switch khi truyền dữ liệu là gì?", "options": ["Hub đổi tín hiệu số sang tương tự; switch đổi tín hiệu tương tự sang số.", "Hub chỉ nối cổng gửi với cổng nhận; switch gửi tới mọi cổng còn lại.", "Hub nối hai mạng LAN khác nhau; switch chỉ hoạt động trong một máy tính.", "Hub gửi tới mọi cổng còn lại; switch chỉ nối cổng gửi với cổng nhận."], "correct": 3}, {"id": "C5", "lesson": "Bài 6", "level": "TH", "stem": "Nhóm tổ chức lễ hội của xóm trao đổi qua tin nhắn: một câu đùa bị hiểu là lời chê bai khiến các thành viên căng thẳng, dù người viết không có ý đó. Nguyên nhân chính theo bài học là gì?", "options": ["Thiếu công cụ nhắn tin nên không gửi được nội dung cần trao đổi.", "Thiếu kết nối Internet nên tin nhắn đến chậm và bị cắt đoạn.", "Thiếu người điều hành nên mọi thành viên đều có quyền phát biểu.", "Thiếu nét mặt, giọng nói nên khó nhận ra sắc thái câu nói."], "correct": 3}, {"id": "C2", "lesson": "Bài 3", "level": "NB", "stem": "Hub và switch có chức năng chung nào sau đây trong mạng cục bộ (LAN)?", "options": ["Chuyển tín hiệu quang thành tín hiệu điện tử.", "Kết nối các máy tính trong cùng LAN bằng cáp mạng.", "Cấp địa chỉ IP công cộng cho thuê bao Internet tại nhà.", "Phát sóng Wi-Fi cho thiết bị không dây ở gần đó."], "correct": 1}, {"id": "C9", "lesson": "Bài 7", "level": "VD", "stem": "Trang web của câu lạc bộ cờ vua có mã: <p>Đội cờ vua <em>trường Giá Rai</em> đoạt giải nhất</p>. Muốn nhấn mạnh thêm cả cụm “đoạt giải nhất” cùng kiểu với cụm “trường Giá Rai”, cách sửa nào đúng?", "options": ["Đưa cụm “đoạt giải nhất” vào trong thẻ <em> cùng cụm trước đó.", "Thêm thẻ <title> bao quanh cụm “đoạt giải nhất” trong đoạn văn.", "Chuyển cụm “đoạt giải nhất” lên phần <head> cùng tên trang web.", "Đặt thẻ <p> lồng vào trong thẻ <em> bao quanh toàn bộ đoạn văn."], "correct": 0}, {"id": "C18", "lesson": "Bài 11", "level": "TH", "stem": "Điểm khác nhau giữa thẻ <video> và thẻ <audio> theo bài học là gì?", "options": ["<video> có controls, autoplay; <audio> không có hai thuộc tính này.", "<audio> dùng thẻ <source>; <video> không dùng thẻ <source> bên trong.", "<video> có width, height, poster; <audio> không có các thuộc tính này.", "<audio> có width, height, poster; <video> không có các thuộc tính này."], "correct": 2}, {"id": "C6", "lesson": "Bài 7", "level": "NB", "stem": "Thẻ nào sau đây là thẻ đơn dùng để tạo dòng kẻ ngang trên trang web?", "options": ["<h1> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<br> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<hr> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<p> — thẻ đơn tạo dòng kẻ ngang trên trang."], "correct": 2}, {"id": "C23", "lesson": "Bài 13", "level": "VD", "stem": "Cho mã CSS: .do {color: red;} và mã HTML: <p class=\"do\">Thông báo</p>. Đoạn văn hiển thị thế nào?", "options": ["Chữ màu đỏ chỉ khi đoạn văn có thêm thuộc tính id đi kèm.", "Chữ in đậm vì bộ chọn lớp .do làm đậm đoạn văn bản này.", "Chữ màu mặc định vì .do chỉ áp dụng cho thẻ <div> bao ngoài.", "Chữ màu đỏ vì bộ chọn lớp .do áp dụng cho đoạn văn."], "correct": 3}, {"id": "C20", "lesson": "Bài 12", "level": "NB", "stem": "Phần tử nào xác định vùng nhập dữ liệu trong biểu mẫu web?", "options": ["input — vùng nhập dữ liệu của biểu mẫu web.", "label — nhãn của vùng nhập dữ liệu biểu mẫu.", "fieldset — nhóm các phần tử liên quan biểu mẫu.", "select — danh sách thả xuống để chọn một mục."], "correct": 0}, {"id": "C1", "lesson": "Bài 1", "level": "TH", "stem": "Một cửa hàng sách ghi lại dữ liệu bán hàng: khách mua truyện tranh thường mua kèm bút màu. Hệ thống tự gợi ý bút màu cho khách đang xem truyện tranh, và gợi ý thay đổi khi dữ liệu mua hàng thay đổi. Đặc trưng nào của AI thể hiện rõ nhất trong tình huống này?", "options": ["Khả năng suy luận logic từ quy tắc cố định đã lập sẵn.", "Khả năng nhận biết hình ảnh qua camera của cửa hàng.", "Khả năng học từ dữ liệu để đưa ra gợi ý phù hợp.", "Khả năng hiểu ngôn ngữ nói qua giọng của khách hàng."], "correct": 2}, {"id": "C7", "lesson": "Bài 7", "level": "TH", "stem": "Cho đoạn mã: <head><title>Thư viện trường</title></head><body><h1>Giới thiệu sách</h1></body>. Nhận định nào đúng về đoạn mã này?", "options": ["Dòng chữ “Thư viện trường” là tên trang web, nằm trong phần <head>.", "Dòng chữ “Thư viện trường” hiển thị thành tiêu đề lớn trong trang.", "Phần <body> chứa tên trang web, phần <head> chứa nội dung hiển thị.", "Dòng chữ “Giới thiệu sách” là tên trang web, nằm trong phần <head>."], "correct": 0}, {"id": "C11", "lesson": "Bài 9", "level": "TH", "stem": "Danh sách các bước thực hiện một công việc theo trình tự nên dùng cặp thẻ nào?", "options": ["<li></li> vì mỗi mục của danh sách đều đặt trong thẻ này.", "<dl></dl> vì mỗi mục kèm theo phần mô tả chi tiết hơn.", "<ol></ol> vì thứ tự các mục trong danh sách quan trọng.", "<ul></ul> vì thứ tự các mục không quan trọng trong bài."], "correct": 2}, {"id": "C19", "lesson": "Bài 11", "level": "VD", "stem": "Trang web cửa hàng hoa có mã: <img src=\"anh/hoa-sen.jpg\" alt=\"Hoa sen tươi\" width=\"300\">. Nếu tệp hoa-sen.jpg bị đổi tên trong thư mục anh, trang web hiển thị thế nào tại vị trí ảnh?", "options": ["Hiện khung video kèm nút phát tại đúng vị trí của ảnh đó.", "Trang web tự tải một ảnh hoa khác trong thư mục anh thay thế.", "Ảnh vẫn hiển thị vì thuộc tính width đã lưu sẵn ảnh gốc.", "Hiện văn bản thay thế “Hoa sen tươi” tại vị trí ảnh."], "correct": 3}, {"id": "C8", "lesson": "Bài 7", "level": "TH", "stem": "Một học sinh gõ nhiều dấu cách và nhấn Enter nhiều lần giữa hai từ trong tệp HTML, nhưng trang hiển thị hai từ chỉ cách nhau một khoảng trắng. Vì sao?", "options": ["Trình duyệt chỉ giữ dấu xuống dòng, bỏ qua các dấu cách thừa đã gõ.", "HTML không nhận biết nhiều dấu cách và dấu xuống dòng khi soạn thảo.", "Trình duyệt tự xoá dấu cách thừa để trang web tải nhanh hơn khi mở trang.", "Trình duyệt tự thêm dấu cách giữa các thẻ đánh dấu trong tệp HTML."], "correct": 1}], "part2": [{"id": "DS4", "lesson": "Bài 12", "context": "Thư viện xã làm biểu mẫu đăng ký Ngày hội đọc sách gồm: họ tên, số điện thoại, chọn một ca tham gia (sáng hoặc chiều), chọn nhiều hoạt động muốn tham gia (kể chuyện, vẽ tranh, đố vui) và nút gửi đăng ký. Xét các phát biểu sau về biểu mẫu này.", "statements": [{"label": "a", "text": "Biểu mẫu hiển thị trên trang web của thư viện tự xử lí và lưu dữ liệu đăng ký vào cơ sở dữ liệu mà không cần ứng dụng trên máy chủ.", "answer": false, "level": "NB"}, {"label": "b", "text": "Nháy chuột vào nhãn “Họ và tên” sẽ đưa con trỏ vào vùng nhập tương ứng nếu thuộc tính for của label khớp với id của input.", "answer": true, "level": "TH"}, {"label": "c", "text": "Với hai ca sáng và chiều mà người đăng ký chỉ chọn một ca, nên dùng checkbox để chọn được cả hai ca cùng lúc.", "answer": false, "level": "TH"}, {"label": "d", "text": "Để người đăng ký chọn nhiều hoạt động cùng lúc và gửi biểu mẫu, thư viện dùng các input type=\"checkbox\" cho từng hoạt động và một input type=\"submit\" làm nút gửi.", "answer": true, "level": "VD"}]}, {"id": "DS1", "lesson": "Bài 4", "context": "Trong giờ thực hành, một học sinh gửi thư điện tử cho giáo viên và dùng lệnh ping để kiểm tra kết nối tới máy chủ của trường. Xét các phát biểu sau về giao thức mạng.", "statements": [{"label": "a", "text": "Giao thức mạng là tập hợp các quy định về cách thức giao tiếp để truyền dữ liệu giữa các đối tượng tham gia mạng.", "answer": true, "level": "NB"}, {"label": "b", "text": "Khi gửi thư điện tử, học sinh dùng giao thức POP3; khi nhận thư, máy dùng giao thức SMTP.", "answer": false, "level": "TH"}, {"label": "c", "text": "Địa chỉ IPv4 của máy học sinh là một số 4 byte, mỗi byte viết ở dạng thập phân và phân tách nhau bởi dấu chấm.", "answer": true, "level": "TH"}, {"label": "d", "text": "Nếu lệnh ping tới tên miền của trường cho kết quả tốt thì địa chỉ MAC của máy học sinh đã được dùng thay cho địa chỉ IP để định tuyến gói tin qua Internet.", "answer": false, "level": "VD"}]}, {"id": "DS3", "lesson": "Bài 10", "context": "Trang chủ CLB.html của trường đặt trong thư mục gốc của website, trang thong_tin.html nằm cùng thư mục, còn trang bài tập nằm trong thư mục con bai_tap. Xét các phát biểu sau về liên kết.", "statements": [{"label": "a", "text": "Liên kết được tạo bằng thẻ <a>, thuộc tính href cung cấp địa chỉ của tài nguyên được liên kết.", "answer": true, "level": "NB"}, {"label": "b", "text": "Đường dẫn https://www.nxbgd.vn/ là đường dẫn tương đối vì không chứa tên tệp cụ thể.", "answer": false, "level": "NB"}, {"label": "c", "text": "Từ CLB.html, liên kết tới thong_tin.html cùng thư mục chỉ cần viết href=\"thong_tin.html\".", "answer": true, "level": "TH"}, {"label": "d", "text": "Từ trang bài tập trong thư mục bai_tap, muốn quay về trang chủ CLB.html ở thư mục trên, viết href=\"bai_tap/CLB.html\" là đúng.", "answer": false, "level": "VD"}]}, {"id": "DS2", "lesson": "Bài 8", "context": "Một nhóm học sinh trình bày trang giới thiệu câu lạc bộ với mã: <h1 style=\"color:red\">Câu lạc bộ Tin học</h1> <p>Môn <em>Tin học</em> rất hay.<br>Hãy tham gia cùng chúng mình!</p>. Xét các phát biểu sau.", "statements": [{"label": "a", "text": "Thuộc tính style trong thẻ <h1> dùng để thiết lập định dạng như màu sắc cho tiêu đề.", "answer": true, "level": "NB"}, {"label": "b", "text": "Thẻ <em> trong đoạn văn chỉ làm chữ nghiêng về hình thức, không nhấn mạnh ngữ nghĩa của nội dung.", "answer": false, "level": "TH"}, {"label": "c", "text": "Thẻ <br> trong đoạn văn tạo một đoạn văn mới kèm khoảng trống nhỏ trước và sau đoạn như thẻ <p>.", "answer": false, "level": "VD"}, {"label": "d", "text": "Muốn tiêu đề vừa màu đỏ vừa dùng phông Tahoma, nhóm có thể viết style=\"color:red;font-family:Tahoma\" trong thẻ <h1>.", "answer": true, "level": "VD"}]}]}, "tin12-cuoi-hk1-m2": {"test": "tin12-cuoi-hk1-m2", "title": "Thi cuối HK1 Tin 12 — Mã 2 (phân hoá 70% đề cương / 30% bên ngoài, 17/12/2026)", "duration_minutes": 45, "part1": [{"id": "C1", "lesson": "Bài 1", "level": "TH", "stem": "Một cửa hàng sách ghi lại dữ liệu bán hàng: khách mua truyện tranh thường mua kèm bút màu. Hệ thống tự gợi ý bút màu cho khách đang xem truyện tranh, và gợi ý thay đổi khi dữ liệu mua hàng thay đổi. Đặc trưng nào của AI thể hiện rõ nhất trong tình huống này?", "options": ["Khả năng suy luận logic từ quy tắc cố định đã lập sẵn.", "Khả năng nhận biết hình ảnh qua camera của cửa hàng.", "Khả năng hiểu ngôn ngữ nói qua giọng của khách hàng.", "Khả năng học từ dữ liệu để đưa ra gợi ý phù hợp."], "correct": 3}, {"id": "C9", "lesson": "Bài 7", "level": "VD", "stem": "Trang web của câu lạc bộ cờ vua có mã: <p>Đội cờ vua <em>trường Giá Rai</em> đoạt giải nhất</p>. Muốn nhấn mạnh thêm cả cụm “đoạt giải nhất” cùng kiểu với cụm “trường Giá Rai”, cách sửa nào đúng?", "options": ["Đưa cụm “đoạt giải nhất” vào trong thẻ <em> cùng cụm trước đó.", "Đặt thẻ <p> lồng vào trong thẻ <em> bao quanh toàn bộ đoạn văn.", "Chuyển cụm “đoạt giải nhất” lên phần <head> cùng tên trang web.", "Thêm thẻ <title> bao quanh cụm “đoạt giải nhất” trong đoạn văn."], "correct": 0}, {"id": "C8", "lesson": "Bài 7", "level": "TH", "stem": "Một học sinh gõ nhiều dấu cách và nhấn Enter nhiều lần giữa hai từ trong tệp HTML, nhưng trang hiển thị hai từ chỉ cách nhau một khoảng trắng. Vì sao?", "options": ["HTML không nhận biết nhiều dấu cách và dấu xuống dòng khi soạn thảo.", "Trình duyệt tự thêm dấu cách giữa các thẻ đánh dấu trong tệp HTML.", "Trình duyệt chỉ giữ dấu xuống dòng, bỏ qua các dấu cách thừa đã gõ.", "Trình duyệt tự xoá dấu cách thừa để trang web tải nhanh hơn khi mở trang."], "correct": 0}, {"id": "C6", "lesson": "Bài 7", "level": "NB", "stem": "Thẻ nào sau đây là thẻ đơn dùng để tạo dòng kẻ ngang trên trang web?", "options": ["<hr> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<p> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<h1> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<br> — thẻ đơn tạo dòng kẻ ngang trên trang."], "correct": 0}, {"id": "C23", "lesson": "Bài 13", "level": "VD", "stem": "Cho mã CSS: .do {color: red;} và mã HTML: <p class=\"do\">Thông báo</p>. Đoạn văn hiển thị thế nào?", "options": ["Chữ màu mặc định vì .do chỉ áp dụng cho thẻ <div> bao ngoài.", "Chữ màu đỏ vì bộ chọn lớp .do áp dụng cho đoạn văn.", "Chữ in đậm vì bộ chọn lớp .do làm đậm đoạn văn bản này.", "Chữ màu đỏ chỉ khi đoạn văn có thêm thuộc tính id đi kèm."], "correct": 1}, {"id": "C5", "lesson": "Bài 6", "level": "TH", "stem": "Nhóm tổ chức lễ hội của xóm trao đổi qua tin nhắn: một câu đùa bị hiểu là lời chê bai khiến các thành viên căng thẳng, dù người viết không có ý đó. Nguyên nhân chính theo bài học là gì?", "options": ["Thiếu công cụ nhắn tin nên không gửi được nội dung cần trao đổi.", "Thiếu nét mặt, giọng nói nên khó nhận ra sắc thái câu nói.", "Thiếu người điều hành nên mọi thành viên đều có quyền phát biểu.", "Thiếu kết nối Internet nên tin nhắn đến chậm và bị cắt đoạn."], "correct": 1}, {"id": "C12", "lesson": "Bài 9", "level": "VD", "stem": "Trang lịch thi đấu bóng đá của xóm dùng mã: <ol type=\"A\" start=\"3\"><li>Đội Sen</li><li>Đội Lúa</li></ol>. Hai đội hiển thị được đánh dấu thế nào?", "options": ["Đội Sen đánh dấu 3, Đội Lúa đánh dấu 4 tiếp theo.", "Đội Sen đánh dấu c, Đội Lúa đánh dấu d tiếp theo.", "Đội Sen đánh dấu A, Đội Lúa đánh dấu B tiếp theo.", "Đội Sen đánh dấu C, Đội Lúa đánh dấu D tiếp theo."], "correct": 3}, {"id": "C20", "lesson": "Bài 12", "level": "NB", "stem": "Phần tử nào xác định vùng nhập dữ liệu trong biểu mẫu web?", "options": ["label — nhãn của vùng nhập dữ liệu biểu mẫu.", "fieldset — nhóm các phần tử liên quan biểu mẫu.", "input — vùng nhập dữ liệu của biểu mẫu web.", "select — danh sách thả xuống để chọn một mục."], "correct": 2}, {"id": "C16", "lesson": "Bài 10", "level": "VD", "stem": "Trang web thư viện xã có mục lịch mở cửa đặt id=\"lich-mo-cua\". Muốn tạo liên kết ở đầu trang tới đúng mục đó ngay trong cùng trang, cần viết thế nào?", "options": ["<a href=\"#lich-mo-cua\">Lịch mở cửa</a> ở đầu trang.", "<a href=\"thu_vien.html#\">Lịch mở cửa</a> ở đầu trang.", "<a id=\"#lich-mo-cua\">Lịch mở cửa</a> ở đầu trang web.", "<a href=\"lich-mo-cua\">Lịch mở cửa</a> ở đầu trang web."], "correct": 0}, {"id": "C11", "lesson": "Bài 9", "level": "TH", "stem": "Danh sách các bước thực hiện một công việc theo trình tự nên dùng cặp thẻ nào?", "options": ["<dl></dl> vì mỗi mục kèm theo phần mô tả chi tiết hơn.", "<ol></ol> vì thứ tự các mục trong danh sách quan trọng.", "<li></li> vì mỗi mục của danh sách đều đặt trong thẻ này.", "<ul></ul> vì thứ tự các mục không quan trọng trong bài."], "correct": 1}, {"id": "C22", "lesson": "Bài 13", "level": "TH", "stem": "Cho mẫu CSS: h1, h2 {color: red;}. Nhận định nào đúng về hai phần của mẫu định dạng này?", "options": ["Bộ chọn là color; vùng mô tả là red, cách nhau bằng dấu hai chấm.", "Bộ chọn là h1, h2; vùng mô tả là {color: red;} đặt sau bộ chọn.", "Bộ chọn là {color: red;}; vùng mô tả là h1, h2 đặt trước dấu ngoặc.", "Bộ chọn là h1; vùng mô tả là h2, hai thẻ cách nhau bằng dấu phẩy."], "correct": 1}, {"id": "C4", "lesson": "Bài 6", "level": "NB", "stem": "Không gian mạng được định nghĩa trong bài học là gì?", "options": ["Một mạng xã hội cụ thể như Facebook hoặc Zalo.", "Trò chơi trực tuyến có nhiều người cùng tham gia.", "Môi trường được tạo ra nhờ sử dụng mạng máy tính.", "Phòng máy tính của nhà trường dùng để học Tin học."], "correct": 2}, {"id": "C3", "lesson": "Bài 3", "level": "TH", "stem": "Một máy tính gửi dữ liệu tới một máy khác trong cùng LAN. Điểm khác nhau cơ bản giữa hub và switch khi truyền dữ liệu là gì?", "options": ["Hub đổi tín hiệu số sang tương tự; switch đổi tín hiệu tương tự sang số.", "Hub chỉ nối cổng gửi với cổng nhận; switch gửi tới mọi cổng còn lại.", "Hub gửi tới mọi cổng còn lại; switch chỉ nối cổng gửi với cổng nhận.", "Hub nối hai mạng LAN khác nhau; switch chỉ hoạt động trong một máy tính."], "correct": 2}, {"id": "C10", "lesson": "Bài 8", "level": "TH", "stem": "Muốn một đoạn văn vừa có chữ màu đỏ vừa có cỡ chữ 15px, cách viết nào đúng?", "options": ["<p style=\"color:red;font-size:15px\">Đoạn văn</p>.", "<p style=\"color:red, font-size:15px\">Đoạn văn bản</p>.", "<p style=\"color=red;font-size=15px\">Đoạn văn bản</p>.", "<p color=\"red\" font-size=\"15px\">Đoạn văn bản</p>."], "correct": 0}, {"id": "C21", "lesson": "Bài 13", "level": "NB", "stem": "Cách nào dùng để áp dụng một tệp CSS cho nhiều trang web cùng lúc?", "options": ["CSS trong viết trong thẻ <style> ở <head>.", "Viết lại mẫu CSS trong từng tệp HTML riêng.", "CSS ngoài viết trong một tệp CSS riêng biệt.", "CSS nội tuyến viết trong thuộc tính style của thẻ."], "correct": 2}, {"id": "C14", "lesson": "Bài 10", "level": "NB", "stem": "Thẻ và thuộc tính nào dùng để tạo siêu liên kết trong HTML?", "options": ["Thẻ <href> với thuộc tính a để tạo liên kết.", "Thẻ <a> với thuộc tính url để tạo liên kết.", "Thẻ <a> với thuộc tính href để tạo liên kết.", "Thẻ <link> với thuộc tính src để tạo liên kết."], "correct": 2}, {"id": "C24", "lesson": "Bài 13", "level": "VD", "stem": "Trang bảng giá của cửa hàng điện máy có CSS: p {color: blue;} .gia {color: green;} và mã <p class=\"gia\" style=\"color: orange;\">Giá: 50.000 đồng</p>. Dòng giá hiển thị màu gì?", "options": ["Màu xanh dương theo bộ chọn thẻ p trong tệp CSS.", "Màu xanh lá theo bộ chọn lớp .gia trong tệp CSS.", "Màu mặc định vì ba mẫu định dạng xung đột với nhau.", "Màu cam theo CSS nội tuyến trong thuộc tính style."], "correct": 3}, {"id": "C18", "lesson": "Bài 11", "level": "TH", "stem": "Điểm khác nhau giữa thẻ <video> và thẻ <audio> theo bài học là gì?", "options": ["<audio> có width, height, poster; <video> không có các thuộc tính này.", "<video> có width, height, poster; <audio> không có các thuộc tính này.", "<audio> dùng thẻ <source>; <video> không dùng thẻ <source> bên trong.", "<video> có controls, autoplay; <audio> không có hai thuộc tính này."], "correct": 1}, {"id": "C17", "lesson": "Bài 11", "level": "NB", "stem": "Thuộc tính nào của thẻ <img> là thuộc tính bắt buộc phải có?", "options": ["alt — văn bản thay thế cho ảnh cần hiển thị.", "height — chiều cao hiển thị của tệp ảnh.", "width — chiều rộng hiển thị của tệp ảnh.", "src — đường dẫn tới tệp ảnh cần hiển thị."], "correct": 3}, {"id": "C19", "lesson": "Bài 11", "level": "VD", "stem": "Trang web cửa hàng hoa có mã: <img src=\"anh/hoa-sen.jpg\" alt=\"Hoa sen tươi\" width=\"300\">. Nếu tệp hoa-sen.jpg bị đổi tên trong thư mục anh, trang web hiển thị thế nào tại vị trí ảnh?", "options": ["Hiện khung video kèm nút phát tại đúng vị trí của ảnh đó.", "Trang web tự tải một ảnh hoa khác trong thư mục anh thay thế.", "Ảnh vẫn hiển thị vì thuộc tính width đã lưu sẵn ảnh gốc.", "Hiện văn bản thay thế “Hoa sen tươi” tại vị trí ảnh."], "correct": 3}, {"id": "C15", "lesson": "Bài 10", "level": "TH", "stem": "Đường dẫn nào sau đây là đường dẫn tương đối dùng cho liên kết trong cùng website?", "options": ["sach_moi/gioi_thieu/bai_1.html trong cùng website.", "http://truong.edu.vn/tin/bai.html trong cùng website.", "https://thuvien.vn/sach/moi.html trong cùng website.", "https://example.com/bai/bai_1.html trong cùng website."], "correct": 0}, {"id": "C2", "lesson": "Bài 3", "level": "NB", "stem": "Hub và switch có chức năng chung nào sau đây trong mạng cục bộ (LAN)?", "options": ["Chuyển tín hiệu quang thành tín hiệu điện tử.", "Phát sóng Wi-Fi cho thiết bị không dây ở gần đó.", "Cấp địa chỉ IP công cộng cho thuê bao Internet tại nhà.", "Kết nối các máy tính trong cùng LAN bằng cáp mạng."], "correct": 3}, {"id": "C7", "lesson": "Bài 7", "level": "TH", "stem": "Cho đoạn mã: <head><title>Thư viện trường</title></head><body><h1>Giới thiệu sách</h1></body>. Nhận định nào đúng về đoạn mã này?", "options": ["Phần <body> chứa tên trang web, phần <head> chứa nội dung hiển thị.", "Dòng chữ “Thư viện trường” là tên trang web, nằm trong phần <head>.", "Dòng chữ “Giới thiệu sách” là tên trang web, nằm trong phần <head>.", "Dòng chữ “Thư viện trường” hiển thị thành tiêu đề lớn trong trang."], "correct": 1}, {"id": "C13", "lesson": "Bài 9", "level": "VD", "stem": "Cửa hàng tạp hoá làm bảng doanh thu trên trang web: ô tiêu đề “Doanh thu tuần” cần gộp bốn cột trên cùng một hàng. Cách viết nào đúng?", "options": ["<td colspan=\"4\">Doanh thu tuần</td> ở hàng đầu bảng.", "<th rowspan=\"4\">Doanh thu tuần</th> ở hàng đầu bảng.", "<th colspan=\"4\">Doanh thu tuần</th> ở hàng đầu bảng.", "<th colrow=\"4\">Doanh thu tuần</th> ở hàng đầu bảng."], "correct": 2}], "part2": [{"id": "DS1", "lesson": "Bài 4", "context": "Trong giờ thực hành, một học sinh gửi thư điện tử cho giáo viên và dùng lệnh ping để kiểm tra kết nối tới máy chủ của trường. Xét các phát biểu sau về giao thức mạng.", "statements": [{"label": "a", "text": "Giao thức mạng là tập hợp các quy định về cách thức giao tiếp để truyền dữ liệu giữa các đối tượng tham gia mạng.", "answer": true, "level": "NB"}, {"label": "b", "text": "Khi gửi thư điện tử, học sinh dùng giao thức POP3; khi nhận thư, máy dùng giao thức SMTP.", "answer": false, "level": "TH"}, {"label": "c", "text": "Địa chỉ IPv4 của máy học sinh là một số 4 byte, mỗi byte viết ở dạng thập phân và phân tách nhau bởi dấu chấm.", "answer": true, "level": "TH"}, {"label": "d", "text": "Nếu lệnh ping tới tên miền của trường cho kết quả tốt thì địa chỉ MAC của máy học sinh đã được dùng thay cho địa chỉ IP để định tuyến gói tin qua Internet.", "answer": false, "level": "VD"}]}, {"id": "DS3", "lesson": "Bài 10", "context": "Trang chủ CLB.html của trường đặt trong thư mục gốc của website, trang thong_tin.html nằm cùng thư mục, còn trang bài tập nằm trong thư mục con bai_tap. Xét các phát biểu sau về liên kết.", "statements": [{"label": "a", "text": "Liên kết được tạo bằng thẻ <a>, thuộc tính href cung cấp địa chỉ của tài nguyên được liên kết.", "answer": true, "level": "NB"}, {"label": "b", "text": "Đường dẫn https://www.nxbgd.vn/ là đường dẫn tương đối vì không chứa tên tệp cụ thể.", "answer": false, "level": "NB"}, {"label": "c", "text": "Từ CLB.html, liên kết tới thong_tin.html cùng thư mục chỉ cần viết href=\"thong_tin.html\".", "answer": true, "level": "TH"}, {"label": "d", "text": "Từ trang bài tập trong thư mục bai_tap, muốn quay về trang chủ CLB.html ở thư mục trên, viết href=\"bai_tap/CLB.html\" là đúng.", "answer": false, "level": "VD"}]}, {"id": "DS4", "lesson": "Bài 12", "context": "Thư viện xã làm biểu mẫu đăng ký Ngày hội đọc sách gồm: họ tên, số điện thoại, chọn một ca tham gia (sáng hoặc chiều), chọn nhiều hoạt động muốn tham gia (kể chuyện, vẽ tranh, đố vui) và nút gửi đăng ký. Xét các phát biểu sau về biểu mẫu này.", "statements": [{"label": "a", "text": "Biểu mẫu hiển thị trên trang web của thư viện tự xử lí và lưu dữ liệu đăng ký vào cơ sở dữ liệu mà không cần ứng dụng trên máy chủ.", "answer": false, "level": "NB"}, {"label": "b", "text": "Nháy chuột vào nhãn “Họ và tên” sẽ đưa con trỏ vào vùng nhập tương ứng nếu thuộc tính for của label khớp với id của input.", "answer": true, "level": "TH"}, {"label": "c", "text": "Với hai ca sáng và chiều mà người đăng ký chỉ chọn một ca, nên dùng checkbox để chọn được cả hai ca cùng lúc.", "answer": false, "level": "TH"}, {"label": "d", "text": "Để người đăng ký chọn nhiều hoạt động cùng lúc và gửi biểu mẫu, thư viện dùng các input type=\"checkbox\" cho từng hoạt động và một input type=\"submit\" làm nút gửi.", "answer": true, "level": "VD"}]}, {"id": "DS2", "lesson": "Bài 8", "context": "Một nhóm học sinh trình bày trang giới thiệu câu lạc bộ với mã: <h1 style=\"color:red\">Câu lạc bộ Tin học</h1> <p>Môn <em>Tin học</em> rất hay.<br>Hãy tham gia cùng chúng mình!</p>. Xét các phát biểu sau.", "statements": [{"label": "a", "text": "Thuộc tính style trong thẻ <h1> dùng để thiết lập định dạng như màu sắc cho tiêu đề.", "answer": true, "level": "NB"}, {"label": "b", "text": "Thẻ <em> trong đoạn văn chỉ làm chữ nghiêng về hình thức, không nhấn mạnh ngữ nghĩa của nội dung.", "answer": false, "level": "TH"}, {"label": "c", "text": "Thẻ <br> trong đoạn văn tạo một đoạn văn mới kèm khoảng trống nhỏ trước và sau đoạn như thẻ <p>.", "answer": false, "level": "VD"}, {"label": "d", "text": "Muốn tiêu đề vừa màu đỏ vừa dùng phông Tahoma, nhóm có thể viết style=\"color:red;font-family:Tahoma\" trong thẻ <h1>.", "answer": true, "level": "VD"}]}]}, "tin12-cuoi-hk1-m3": {"test": "tin12-cuoi-hk1-m3", "title": "Thi cuối HK1 Tin 12 — Mã 3 (phân hoá 70% đề cương / 30% bên ngoài, 17/12/2026)", "duration_minutes": 45, "part1": [{"id": "C24", "lesson": "Bài 13", "level": "VD", "stem": "Trang bảng giá của cửa hàng điện máy có CSS: p {color: blue;} .gia {color: green;} và mã <p class=\"gia\" style=\"color: orange;\">Giá: 50.000 đồng</p>. Dòng giá hiển thị màu gì?", "options": ["Màu cam theo CSS nội tuyến trong thuộc tính style.", "Màu xanh dương theo bộ chọn thẻ p trong tệp CSS.", "Màu mặc định vì ba mẫu định dạng xung đột với nhau.", "Màu xanh lá theo bộ chọn lớp .gia trong tệp CSS."], "correct": 0}, {"id": "C15", "lesson": "Bài 10", "level": "TH", "stem": "Đường dẫn nào sau đây là đường dẫn tương đối dùng cho liên kết trong cùng website?", "options": ["https://thuvien.vn/sach/moi.html trong cùng website.", "https://example.com/bai/bai_1.html trong cùng website.", "sach_moi/gioi_thieu/bai_1.html trong cùng website.", "http://truong.edu.vn/tin/bai.html trong cùng website."], "correct": 2}, {"id": "C7", "lesson": "Bài 7", "level": "TH", "stem": "Cho đoạn mã: <head><title>Thư viện trường</title></head><body><h1>Giới thiệu sách</h1></body>. Nhận định nào đúng về đoạn mã này?", "options": ["Phần <body> chứa tên trang web, phần <head> chứa nội dung hiển thị.", "Dòng chữ “Giới thiệu sách” là tên trang web, nằm trong phần <head>.", "Dòng chữ “Thư viện trường” là tên trang web, nằm trong phần <head>.", "Dòng chữ “Thư viện trường” hiển thị thành tiêu đề lớn trong trang."], "correct": 2}, {"id": "C3", "lesson": "Bài 3", "level": "TH", "stem": "Một máy tính gửi dữ liệu tới một máy khác trong cùng LAN. Điểm khác nhau cơ bản giữa hub và switch khi truyền dữ liệu là gì?", "options": ["Hub đổi tín hiệu số sang tương tự; switch đổi tín hiệu tương tự sang số.", "Hub gửi tới mọi cổng còn lại; switch chỉ nối cổng gửi với cổng nhận.", "Hub chỉ nối cổng gửi với cổng nhận; switch gửi tới mọi cổng còn lại.", "Hub nối hai mạng LAN khác nhau; switch chỉ hoạt động trong một máy tính."], "correct": 1}, {"id": "C5", "lesson": "Bài 6", "level": "TH", "stem": "Nhóm tổ chức lễ hội của xóm trao đổi qua tin nhắn: một câu đùa bị hiểu là lời chê bai khiến các thành viên căng thẳng, dù người viết không có ý đó. Nguyên nhân chính theo bài học là gì?", "options": ["Thiếu người điều hành nên mọi thành viên đều có quyền phát biểu.", "Thiếu nét mặt, giọng nói nên khó nhận ra sắc thái câu nói.", "Thiếu kết nối Internet nên tin nhắn đến chậm và bị cắt đoạn.", "Thiếu công cụ nhắn tin nên không gửi được nội dung cần trao đổi."], "correct": 1}, {"id": "C8", "lesson": "Bài 7", "level": "TH", "stem": "Một học sinh gõ nhiều dấu cách và nhấn Enter nhiều lần giữa hai từ trong tệp HTML, nhưng trang hiển thị hai từ chỉ cách nhau một khoảng trắng. Vì sao?", "options": ["Trình duyệt tự thêm dấu cách giữa các thẻ đánh dấu trong tệp HTML.", "Trình duyệt chỉ giữ dấu xuống dòng, bỏ qua các dấu cách thừa đã gõ.", "Trình duyệt tự xoá dấu cách thừa để trang web tải nhanh hơn khi mở trang.", "HTML không nhận biết nhiều dấu cách và dấu xuống dòng khi soạn thảo."], "correct": 3}, {"id": "C14", "lesson": "Bài 10", "level": "NB", "stem": "Thẻ và thuộc tính nào dùng để tạo siêu liên kết trong HTML?", "options": ["Thẻ <a> với thuộc tính url để tạo liên kết.", "Thẻ <href> với thuộc tính a để tạo liên kết.", "Thẻ <link> với thuộc tính src để tạo liên kết.", "Thẻ <a> với thuộc tính href để tạo liên kết."], "correct": 3}, {"id": "C1", "lesson": "Bài 1", "level": "TH", "stem": "Một cửa hàng sách ghi lại dữ liệu bán hàng: khách mua truyện tranh thường mua kèm bút màu. Hệ thống tự gợi ý bút màu cho khách đang xem truyện tranh, và gợi ý thay đổi khi dữ liệu mua hàng thay đổi. Đặc trưng nào của AI thể hiện rõ nhất trong tình huống này?", "options": ["Khả năng hiểu ngôn ngữ nói qua giọng của khách hàng.", "Khả năng suy luận logic từ quy tắc cố định đã lập sẵn.", "Khả năng nhận biết hình ảnh qua camera của cửa hàng.", "Khả năng học từ dữ liệu để đưa ra gợi ý phù hợp."], "correct": 3}, {"id": "C11", "lesson": "Bài 9", "level": "TH", "stem": "Danh sách các bước thực hiện một công việc theo trình tự nên dùng cặp thẻ nào?", "options": ["<dl></dl> vì mỗi mục kèm theo phần mô tả chi tiết hơn.", "<li></li> vì mỗi mục của danh sách đều đặt trong thẻ này.", "<ul></ul> vì thứ tự các mục không quan trọng trong bài.", "<ol></ol> vì thứ tự các mục trong danh sách quan trọng."], "correct": 3}, {"id": "C21", "lesson": "Bài 13", "level": "NB", "stem": "Cách nào dùng để áp dụng một tệp CSS cho nhiều trang web cùng lúc?", "options": ["CSS trong viết trong thẻ <style> ở <head>.", "CSS ngoài viết trong một tệp CSS riêng biệt.", "CSS nội tuyến viết trong thuộc tính style của thẻ.", "Viết lại mẫu CSS trong từng tệp HTML riêng."], "correct": 1}, {"id": "C23", "lesson": "Bài 13", "level": "VD", "stem": "Cho mã CSS: .do {color: red;} và mã HTML: <p class=\"do\">Thông báo</p>. Đoạn văn hiển thị thế nào?", "options": ["Chữ màu đỏ vì bộ chọn lớp .do áp dụng cho đoạn văn.", "Chữ in đậm vì bộ chọn lớp .do làm đậm đoạn văn bản này.", "Chữ màu đỏ chỉ khi đoạn văn có thêm thuộc tính id đi kèm.", "Chữ màu mặc định vì .do chỉ áp dụng cho thẻ <div> bao ngoài."], "correct": 0}, {"id": "C18", "lesson": "Bài 11", "level": "TH", "stem": "Điểm khác nhau giữa thẻ <video> và thẻ <audio> theo bài học là gì?", "options": ["<audio> dùng thẻ <source>; <video> không dùng thẻ <source> bên trong.", "<audio> có width, height, poster; <video> không có các thuộc tính này.", "<video> có controls, autoplay; <audio> không có hai thuộc tính này.", "<video> có width, height, poster; <audio> không có các thuộc tính này."], "correct": 3}, {"id": "C20", "lesson": "Bài 12", "level": "NB", "stem": "Phần tử nào xác định vùng nhập dữ liệu trong biểu mẫu web?", "options": ["input — vùng nhập dữ liệu của biểu mẫu web.", "select — danh sách thả xuống để chọn một mục.", "label — nhãn của vùng nhập dữ liệu biểu mẫu.", "fieldset — nhóm các phần tử liên quan biểu mẫu."], "correct": 0}, {"id": "C13", "lesson": "Bài 9", "level": "VD", "stem": "Cửa hàng tạp hoá làm bảng doanh thu trên trang web: ô tiêu đề “Doanh thu tuần” cần gộp bốn cột trên cùng một hàng. Cách viết nào đúng?", "options": ["<th colrow=\"4\">Doanh thu tuần</th> ở hàng đầu bảng.", "<td colspan=\"4\">Doanh thu tuần</td> ở hàng đầu bảng.", "<th colspan=\"4\">Doanh thu tuần</th> ở hàng đầu bảng.", "<th rowspan=\"4\">Doanh thu tuần</th> ở hàng đầu bảng."], "correct": 2}, {"id": "C17", "lesson": "Bài 11", "level": "NB", "stem": "Thuộc tính nào của thẻ <img> là thuộc tính bắt buộc phải có?", "options": ["width — chiều rộng hiển thị của tệp ảnh.", "height — chiều cao hiển thị của tệp ảnh.", "alt — văn bản thay thế cho ảnh cần hiển thị.", "src — đường dẫn tới tệp ảnh cần hiển thị."], "correct": 3}, {"id": "C12", "lesson": "Bài 9", "level": "VD", "stem": "Trang lịch thi đấu bóng đá của xóm dùng mã: <ol type=\"A\" start=\"3\"><li>Đội Sen</li><li>Đội Lúa</li></ol>. Hai đội hiển thị được đánh dấu thế nào?", "options": ["Đội Sen đánh dấu C, Đội Lúa đánh dấu D tiếp theo.", "Đội Sen đánh dấu A, Đội Lúa đánh dấu B tiếp theo.", "Đội Sen đánh dấu 3, Đội Lúa đánh dấu 4 tiếp theo.", "Đội Sen đánh dấu c, Đội Lúa đánh dấu d tiếp theo."], "correct": 0}, {"id": "C9", "lesson": "Bài 7", "level": "VD", "stem": "Trang web của câu lạc bộ cờ vua có mã: <p>Đội cờ vua <em>trường Giá Rai</em> đoạt giải nhất</p>. Muốn nhấn mạnh thêm cả cụm “đoạt giải nhất” cùng kiểu với cụm “trường Giá Rai”, cách sửa nào đúng?", "options": ["Chuyển cụm “đoạt giải nhất” lên phần <head> cùng tên trang web.", "Thêm thẻ <title> bao quanh cụm “đoạt giải nhất” trong đoạn văn.", "Đưa cụm “đoạt giải nhất” vào trong thẻ <em> cùng cụm trước đó.", "Đặt thẻ <p> lồng vào trong thẻ <em> bao quanh toàn bộ đoạn văn."], "correct": 2}, {"id": "C22", "lesson": "Bài 13", "level": "TH", "stem": "Cho mẫu CSS: h1, h2 {color: red;}. Nhận định nào đúng về hai phần của mẫu định dạng này?", "options": ["Bộ chọn là h1, h2; vùng mô tả là {color: red;} đặt sau bộ chọn.", "Bộ chọn là {color: red;}; vùng mô tả là h1, h2 đặt trước dấu ngoặc.", "Bộ chọn là h1; vùng mô tả là h2, hai thẻ cách nhau bằng dấu phẩy.", "Bộ chọn là color; vùng mô tả là red, cách nhau bằng dấu hai chấm."], "correct": 0}, {"id": "C6", "lesson": "Bài 7", "level": "NB", "stem": "Thẻ nào sau đây là thẻ đơn dùng để tạo dòng kẻ ngang trên trang web?", "options": ["<br> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<p> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<hr> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<h1> — thẻ đơn tạo dòng kẻ ngang trên trang."], "correct": 2}, {"id": "C16", "lesson": "Bài 10", "level": "VD", "stem": "Trang web thư viện xã có mục lịch mở cửa đặt id=\"lich-mo-cua\". Muốn tạo liên kết ở đầu trang tới đúng mục đó ngay trong cùng trang, cần viết thế nào?", "options": ["<a id=\"#lich-mo-cua\">Lịch mở cửa</a> ở đầu trang web.", "<a href=\"#lich-mo-cua\">Lịch mở cửa</a> ở đầu trang.", "<a href=\"lich-mo-cua\">Lịch mở cửa</a> ở đầu trang web.", "<a href=\"thu_vien.html#\">Lịch mở cửa</a> ở đầu trang."], "correct": 1}, {"id": "C19", "lesson": "Bài 11", "level": "VD", "stem": "Trang web cửa hàng hoa có mã: <img src=\"anh/hoa-sen.jpg\" alt=\"Hoa sen tươi\" width=\"300\">. Nếu tệp hoa-sen.jpg bị đổi tên trong thư mục anh, trang web hiển thị thế nào tại vị trí ảnh?", "options": ["Hiện văn bản thay thế “Hoa sen tươi” tại vị trí ảnh.", "Hiện khung video kèm nút phát tại đúng vị trí của ảnh đó.", "Ảnh vẫn hiển thị vì thuộc tính width đã lưu sẵn ảnh gốc.", "Trang web tự tải một ảnh hoa khác trong thư mục anh thay thế."], "correct": 0}, {"id": "C10", "lesson": "Bài 8", "level": "TH", "stem": "Muốn một đoạn văn vừa có chữ màu đỏ vừa có cỡ chữ 15px, cách viết nào đúng?", "options": ["<p color=\"red\" font-size=\"15px\">Đoạn văn bản</p>.", "<p style=\"color:red;font-size:15px\">Đoạn văn</p>.", "<p style=\"color:red, font-size:15px\">Đoạn văn bản</p>.", "<p style=\"color=red;font-size=15px\">Đoạn văn bản</p>."], "correct": 1}, {"id": "C4", "lesson": "Bài 6", "level": "NB", "stem": "Không gian mạng được định nghĩa trong bài học là gì?", "options": ["Một mạng xã hội cụ thể như Facebook hoặc Zalo.", "Phòng máy tính của nhà trường dùng để học Tin học.", "Môi trường được tạo ra nhờ sử dụng mạng máy tính.", "Trò chơi trực tuyến có nhiều người cùng tham gia."], "correct": 2}, {"id": "C2", "lesson": "Bài 3", "level": "NB", "stem": "Hub và switch có chức năng chung nào sau đây trong mạng cục bộ (LAN)?", "options": ["Phát sóng Wi-Fi cho thiết bị không dây ở gần đó.", "Kết nối các máy tính trong cùng LAN bằng cáp mạng.", "Cấp địa chỉ IP công cộng cho thuê bao Internet tại nhà.", "Chuyển tín hiệu quang thành tín hiệu điện tử."], "correct": 1}], "part2": [{"id": "DS2", "lesson": "Bài 8", "context": "Một nhóm học sinh trình bày trang giới thiệu câu lạc bộ với mã: <h1 style=\"color:red\">Câu lạc bộ Tin học</h1> <p>Môn <em>Tin học</em> rất hay.<br>Hãy tham gia cùng chúng mình!</p>. Xét các phát biểu sau.", "statements": [{"label": "a", "text": "Thuộc tính style trong thẻ <h1> dùng để thiết lập định dạng như màu sắc cho tiêu đề.", "answer": true, "level": "NB"}, {"label": "b", "text": "Thẻ <em> trong đoạn văn chỉ làm chữ nghiêng về hình thức, không nhấn mạnh ngữ nghĩa của nội dung.", "answer": false, "level": "TH"}, {"label": "c", "text": "Thẻ <br> trong đoạn văn tạo một đoạn văn mới kèm khoảng trống nhỏ trước và sau đoạn như thẻ <p>.", "answer": false, "level": "VD"}, {"label": "d", "text": "Muốn tiêu đề vừa màu đỏ vừa dùng phông Tahoma, nhóm có thể viết style=\"color:red;font-family:Tahoma\" trong thẻ <h1>.", "answer": true, "level": "VD"}]}, {"id": "DS4", "lesson": "Bài 12", "context": "Thư viện xã làm biểu mẫu đăng ký Ngày hội đọc sách gồm: họ tên, số điện thoại, chọn một ca tham gia (sáng hoặc chiều), chọn nhiều hoạt động muốn tham gia (kể chuyện, vẽ tranh, đố vui) và nút gửi đăng ký. Xét các phát biểu sau về biểu mẫu này.", "statements": [{"label": "a", "text": "Biểu mẫu hiển thị trên trang web của thư viện tự xử lí và lưu dữ liệu đăng ký vào cơ sở dữ liệu mà không cần ứng dụng trên máy chủ.", "answer": false, "level": "NB"}, {"label": "b", "text": "Nháy chuột vào nhãn “Họ và tên” sẽ đưa con trỏ vào vùng nhập tương ứng nếu thuộc tính for của label khớp với id của input.", "answer": true, "level": "TH"}, {"label": "c", "text": "Với hai ca sáng và chiều mà người đăng ký chỉ chọn một ca, nên dùng checkbox để chọn được cả hai ca cùng lúc.", "answer": false, "level": "TH"}, {"label": "d", "text": "Để người đăng ký chọn nhiều hoạt động cùng lúc và gửi biểu mẫu, thư viện dùng các input type=\"checkbox\" cho từng hoạt động và một input type=\"submit\" làm nút gửi.", "answer": true, "level": "VD"}]}, {"id": "DS3", "lesson": "Bài 10", "context": "Trang chủ CLB.html của trường đặt trong thư mục gốc của website, trang thong_tin.html nằm cùng thư mục, còn trang bài tập nằm trong thư mục con bai_tap. Xét các phát biểu sau về liên kết.", "statements": [{"label": "a", "text": "Liên kết được tạo bằng thẻ <a>, thuộc tính href cung cấp địa chỉ của tài nguyên được liên kết.", "answer": true, "level": "NB"}, {"label": "b", "text": "Đường dẫn https://www.nxbgd.vn/ là đường dẫn tương đối vì không chứa tên tệp cụ thể.", "answer": false, "level": "NB"}, {"label": "c", "text": "Từ CLB.html, liên kết tới thong_tin.html cùng thư mục chỉ cần viết href=\"thong_tin.html\".", "answer": true, "level": "TH"}, {"label": "d", "text": "Từ trang bài tập trong thư mục bai_tap, muốn quay về trang chủ CLB.html ở thư mục trên, viết href=\"bai_tap/CLB.html\" là đúng.", "answer": false, "level": "VD"}]}, {"id": "DS1", "lesson": "Bài 4", "context": "Trong giờ thực hành, một học sinh gửi thư điện tử cho giáo viên và dùng lệnh ping để kiểm tra kết nối tới máy chủ của trường. Xét các phát biểu sau về giao thức mạng.", "statements": [{"label": "a", "text": "Giao thức mạng là tập hợp các quy định về cách thức giao tiếp để truyền dữ liệu giữa các đối tượng tham gia mạng.", "answer": true, "level": "NB"}, {"label": "b", "text": "Khi gửi thư điện tử, học sinh dùng giao thức POP3; khi nhận thư, máy dùng giao thức SMTP.", "answer": false, "level": "TH"}, {"label": "c", "text": "Địa chỉ IPv4 của máy học sinh là một số 4 byte, mỗi byte viết ở dạng thập phân và phân tách nhau bởi dấu chấm.", "answer": true, "level": "TH"}, {"label": "d", "text": "Nếu lệnh ping tới tên miền của trường cho kết quả tốt thì địa chỉ MAC của máy học sinh đã được dùng thay cho địa chỉ IP để định tuyến gói tin qua Internet.", "answer": false, "level": "VD"}]}]}, "tin12-cuoi-hk1-m4": {"test": "tin12-cuoi-hk1-m4", "title": "Thi cuối HK1 Tin 12 — Mã 4 (phân hoá 70% đề cương / 30% bên ngoài, 17/12/2026)", "duration_minutes": 45, "part1": [{"id": "C22", "lesson": "Bài 13", "level": "TH", "stem": "Cho mẫu CSS: h1, h2 {color: red;}. Nhận định nào đúng về hai phần của mẫu định dạng này?", "options": ["Bộ chọn là h1; vùng mô tả là h2, hai thẻ cách nhau bằng dấu phẩy.", "Bộ chọn là {color: red;}; vùng mô tả là h1, h2 đặt trước dấu ngoặc.", "Bộ chọn là color; vùng mô tả là red, cách nhau bằng dấu hai chấm.", "Bộ chọn là h1, h2; vùng mô tả là {color: red;} đặt sau bộ chọn."], "correct": 3}, {"id": "C3", "lesson": "Bài 3", "level": "TH", "stem": "Một máy tính gửi dữ liệu tới một máy khác trong cùng LAN. Điểm khác nhau cơ bản giữa hub và switch khi truyền dữ liệu là gì?", "options": ["Hub chỉ nối cổng gửi với cổng nhận; switch gửi tới mọi cổng còn lại.", "Hub đổi tín hiệu số sang tương tự; switch đổi tín hiệu tương tự sang số.", "Hub nối hai mạng LAN khác nhau; switch chỉ hoạt động trong một máy tính.", "Hub gửi tới mọi cổng còn lại; switch chỉ nối cổng gửi với cổng nhận."], "correct": 3}, {"id": "C17", "lesson": "Bài 11", "level": "NB", "stem": "Thuộc tính nào của thẻ <img> là thuộc tính bắt buộc phải có?", "options": ["width — chiều rộng hiển thị của tệp ảnh.", "src — đường dẫn tới tệp ảnh cần hiển thị.", "height — chiều cao hiển thị của tệp ảnh.", "alt — văn bản thay thế cho ảnh cần hiển thị."], "correct": 1}, {"id": "C4", "lesson": "Bài 6", "level": "NB", "stem": "Không gian mạng được định nghĩa trong bài học là gì?", "options": ["Phòng máy tính của nhà trường dùng để học Tin học.", "Một mạng xã hội cụ thể như Facebook hoặc Zalo.", "Trò chơi trực tuyến có nhiều người cùng tham gia.", "Môi trường được tạo ra nhờ sử dụng mạng máy tính."], "correct": 3}, {"id": "C18", "lesson": "Bài 11", "level": "TH", "stem": "Điểm khác nhau giữa thẻ <video> và thẻ <audio> theo bài học là gì?", "options": ["<video> có controls, autoplay; <audio> không có hai thuộc tính này.", "<audio> dùng thẻ <source>; <video> không dùng thẻ <source> bên trong.", "<audio> có width, height, poster; <video> không có các thuộc tính này.", "<video> có width, height, poster; <audio> không có các thuộc tính này."], "correct": 3}, {"id": "C24", "lesson": "Bài 13", "level": "VD", "stem": "Trang bảng giá của cửa hàng điện máy có CSS: p {color: blue;} .gia {color: green;} và mã <p class=\"gia\" style=\"color: orange;\">Giá: 50.000 đồng</p>. Dòng giá hiển thị màu gì?", "options": ["Màu mặc định vì ba mẫu định dạng xung đột với nhau.", "Màu cam theo CSS nội tuyến trong thuộc tính style.", "Màu xanh lá theo bộ chọn lớp .gia trong tệp CSS.", "Màu xanh dương theo bộ chọn thẻ p trong tệp CSS."], "correct": 1}, {"id": "C23", "lesson": "Bài 13", "level": "VD", "stem": "Cho mã CSS: .do {color: red;} và mã HTML: <p class=\"do\">Thông báo</p>. Đoạn văn hiển thị thế nào?", "options": ["Chữ màu đỏ chỉ khi đoạn văn có thêm thuộc tính id đi kèm.", "Chữ màu mặc định vì .do chỉ áp dụng cho thẻ <div> bao ngoài.", "Chữ màu đỏ vì bộ chọn lớp .do áp dụng cho đoạn văn.", "Chữ in đậm vì bộ chọn lớp .do làm đậm đoạn văn bản này."], "correct": 2}, {"id": "C13", "lesson": "Bài 9", "level": "VD", "stem": "Cửa hàng tạp hoá làm bảng doanh thu trên trang web: ô tiêu đề “Doanh thu tuần” cần gộp bốn cột trên cùng một hàng. Cách viết nào đúng?", "options": ["<th rowspan=\"4\">Doanh thu tuần</th> ở hàng đầu bảng.", "<th colspan=\"4\">Doanh thu tuần</th> ở hàng đầu bảng.", "<td colspan=\"4\">Doanh thu tuần</td> ở hàng đầu bảng.", "<th colrow=\"4\">Doanh thu tuần</th> ở hàng đầu bảng."], "correct": 1}, {"id": "C9", "lesson": "Bài 7", "level": "VD", "stem": "Trang web của câu lạc bộ cờ vua có mã: <p>Đội cờ vua <em>trường Giá Rai</em> đoạt giải nhất</p>. Muốn nhấn mạnh thêm cả cụm “đoạt giải nhất” cùng kiểu với cụm “trường Giá Rai”, cách sửa nào đúng?", "options": ["Thêm thẻ <title> bao quanh cụm “đoạt giải nhất” trong đoạn văn.", "Đặt thẻ <p> lồng vào trong thẻ <em> bao quanh toàn bộ đoạn văn.", "Chuyển cụm “đoạt giải nhất” lên phần <head> cùng tên trang web.", "Đưa cụm “đoạt giải nhất” vào trong thẻ <em> cùng cụm trước đó."], "correct": 3}, {"id": "C6", "lesson": "Bài 7", "level": "NB", "stem": "Thẻ nào sau đây là thẻ đơn dùng để tạo dòng kẻ ngang trên trang web?", "options": ["<hr> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<h1> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<br> — thẻ đơn tạo dòng kẻ ngang trên trang.", "<p> — thẻ đơn tạo dòng kẻ ngang trên trang."], "correct": 0}, {"id": "C15", "lesson": "Bài 10", "level": "TH", "stem": "Đường dẫn nào sau đây là đường dẫn tương đối dùng cho liên kết trong cùng website?", "options": ["https://example.com/bai/bai_1.html trong cùng website.", "http://truong.edu.vn/tin/bai.html trong cùng website.", "sach_moi/gioi_thieu/bai_1.html trong cùng website.", "https://thuvien.vn/sach/moi.html trong cùng website."], "correct": 2}, {"id": "C12", "lesson": "Bài 9", "level": "VD", "stem": "Trang lịch thi đấu bóng đá của xóm dùng mã: <ol type=\"A\" start=\"3\"><li>Đội Sen</li><li>Đội Lúa</li></ol>. Hai đội hiển thị được đánh dấu thế nào?", "options": ["Đội Sen đánh dấu c, Đội Lúa đánh dấu d tiếp theo.", "Đội Sen đánh dấu C, Đội Lúa đánh dấu D tiếp theo.", "Đội Sen đánh dấu 3, Đội Lúa đánh dấu 4 tiếp theo.", "Đội Sen đánh dấu A, Đội Lúa đánh dấu B tiếp theo."], "correct": 1}, {"id": "C7", "lesson": "Bài 7", "level": "TH", "stem": "Cho đoạn mã: <head><title>Thư viện trường</title></head><body><h1>Giới thiệu sách</h1></body>. Nhận định nào đúng về đoạn mã này?", "options": ["Dòng chữ “Giới thiệu sách” là tên trang web, nằm trong phần <head>.", "Dòng chữ “Thư viện trường” là tên trang web, nằm trong phần <head>.", "Dòng chữ “Thư viện trường” hiển thị thành tiêu đề lớn trong trang.", "Phần <body> chứa tên trang web, phần <head> chứa nội dung hiển thị."], "correct": 1}, {"id": "C8", "lesson": "Bài 7", "level": "TH", "stem": "Một học sinh gõ nhiều dấu cách và nhấn Enter nhiều lần giữa hai từ trong tệp HTML, nhưng trang hiển thị hai từ chỉ cách nhau một khoảng trắng. Vì sao?", "options": ["HTML không nhận biết nhiều dấu cách và dấu xuống dòng khi soạn thảo.", "Trình duyệt tự thêm dấu cách giữa các thẻ đánh dấu trong tệp HTML.", "Trình duyệt chỉ giữ dấu xuống dòng, bỏ qua các dấu cách thừa đã gõ.", "Trình duyệt tự xoá dấu cách thừa để trang web tải nhanh hơn khi mở trang."], "correct": 0}, {"id": "C14", "lesson": "Bài 10", "level": "NB", "stem": "Thẻ và thuộc tính nào dùng để tạo siêu liên kết trong HTML?", "options": ["Thẻ <link> với thuộc tính src để tạo liên kết.", "Thẻ <a> với thuộc tính url để tạo liên kết.", "Thẻ <a> với thuộc tính href để tạo liên kết.", "Thẻ <href> với thuộc tính a để tạo liên kết."], "correct": 2}, {"id": "C2", "lesson": "Bài 3", "level": "NB", "stem": "Hub và switch có chức năng chung nào sau đây trong mạng cục bộ (LAN)?", "options": ["Kết nối các máy tính trong cùng LAN bằng cáp mạng.", "Cấp địa chỉ IP công cộng cho thuê bao Internet tại nhà.", "Phát sóng Wi-Fi cho thiết bị không dây ở gần đó.", "Chuyển tín hiệu quang thành tín hiệu điện tử."], "correct": 0}, {"id": "C11", "lesson": "Bài 9", "level": "TH", "stem": "Danh sách các bước thực hiện một công việc theo trình tự nên dùng cặp thẻ nào?", "options": ["<ol></ol> vì thứ tự các mục trong danh sách quan trọng.", "<dl></dl> vì mỗi mục kèm theo phần mô tả chi tiết hơn.", "<li></li> vì mỗi mục của danh sách đều đặt trong thẻ này.", "<ul></ul> vì thứ tự các mục không quan trọng trong bài."], "correct": 0}, {"id": "C5", "lesson": "Bài 6", "level": "TH", "stem": "Nhóm tổ chức lễ hội của xóm trao đổi qua tin nhắn: một câu đùa bị hiểu là lời chê bai khiến các thành viên căng thẳng, dù người viết không có ý đó. Nguyên nhân chính theo bài học là gì?", "options": ["Thiếu công cụ nhắn tin nên không gửi được nội dung cần trao đổi.", "Thiếu kết nối Internet nên tin nhắn đến chậm và bị cắt đoạn.", "Thiếu nét mặt, giọng nói nên khó nhận ra sắc thái câu nói.", "Thiếu người điều hành nên mọi thành viên đều có quyền phát biểu."], "correct": 2}, {"id": "C1", "lesson": "Bài 1", "level": "TH", "stem": "Một cửa hàng sách ghi lại dữ liệu bán hàng: khách mua truyện tranh thường mua kèm bút màu. Hệ thống tự gợi ý bút màu cho khách đang xem truyện tranh, và gợi ý thay đổi khi dữ liệu mua hàng thay đổi. Đặc trưng nào của AI thể hiện rõ nhất trong tình huống này?", "options": ["Khả năng nhận biết hình ảnh qua camera của cửa hàng.", "Khả năng học từ dữ liệu để đưa ra gợi ý phù hợp.", "Khả năng hiểu ngôn ngữ nói qua giọng của khách hàng.", "Khả năng suy luận logic từ quy tắc cố định đã lập sẵn."], "correct": 1}, {"id": "C21", "lesson": "Bài 13", "level": "NB", "stem": "Cách nào dùng để áp dụng một tệp CSS cho nhiều trang web cùng lúc?", "options": ["CSS trong viết trong thẻ <style> ở <head>.", "Viết lại mẫu CSS trong từng tệp HTML riêng.", "CSS ngoài viết trong một tệp CSS riêng biệt.", "CSS nội tuyến viết trong thuộc tính style của thẻ."], "correct": 2}, {"id": "C10", "lesson": "Bài 8", "level": "TH", "stem": "Muốn một đoạn văn vừa có chữ màu đỏ vừa có cỡ chữ 15px, cách viết nào đúng?", "options": ["<p style=\"color:red, font-size:15px\">Đoạn văn bản</p>.", "<p style=\"color=red;font-size=15px\">Đoạn văn bản</p>.", "<p style=\"color:red;font-size:15px\">Đoạn văn</p>.", "<p color=\"red\" font-size=\"15px\">Đoạn văn bản</p>."], "correct": 2}, {"id": "C16", "lesson": "Bài 10", "level": "VD", "stem": "Trang web thư viện xã có mục lịch mở cửa đặt id=\"lich-mo-cua\". Muốn tạo liên kết ở đầu trang tới đúng mục đó ngay trong cùng trang, cần viết thế nào?", "options": ["<a href=\"lich-mo-cua\">Lịch mở cửa</a> ở đầu trang web.", "<a href=\"thu_vien.html#\">Lịch mở cửa</a> ở đầu trang.", "<a id=\"#lich-mo-cua\">Lịch mở cửa</a> ở đầu trang web.", "<a href=\"#lich-mo-cua\">Lịch mở cửa</a> ở đầu trang."], "correct": 3}, {"id": "C20", "lesson": "Bài 12", "level": "NB", "stem": "Phần tử nào xác định vùng nhập dữ liệu trong biểu mẫu web?", "options": ["input — vùng nhập dữ liệu của biểu mẫu web.", "fieldset — nhóm các phần tử liên quan biểu mẫu.", "select — danh sách thả xuống để chọn một mục.", "label — nhãn của vùng nhập dữ liệu biểu mẫu."], "correct": 0}, {"id": "C19", "lesson": "Bài 11", "level": "VD", "stem": "Trang web cửa hàng hoa có mã: <img src=\"anh/hoa-sen.jpg\" alt=\"Hoa sen tươi\" width=\"300\">. Nếu tệp hoa-sen.jpg bị đổi tên trong thư mục anh, trang web hiển thị thế nào tại vị trí ảnh?", "options": ["Hiện văn bản thay thế “Hoa sen tươi” tại vị trí ảnh.", "Hiện khung video kèm nút phát tại đúng vị trí của ảnh đó.", "Trang web tự tải một ảnh hoa khác trong thư mục anh thay thế.", "Ảnh vẫn hiển thị vì thuộc tính width đã lưu sẵn ảnh gốc."], "correct": 0}], "part2": [{"id": "DS2", "lesson": "Bài 8", "context": "Một nhóm học sinh trình bày trang giới thiệu câu lạc bộ với mã: <h1 style=\"color:red\">Câu lạc bộ Tin học</h1> <p>Môn <em>Tin học</em> rất hay.<br>Hãy tham gia cùng chúng mình!</p>. Xét các phát biểu sau.", "statements": [{"label": "a", "text": "Thuộc tính style trong thẻ <h1> dùng để thiết lập định dạng như màu sắc cho tiêu đề.", "answer": true, "level": "NB"}, {"label": "b", "text": "Thẻ <em> trong đoạn văn chỉ làm chữ nghiêng về hình thức, không nhấn mạnh ngữ nghĩa của nội dung.", "answer": false, "level": "TH"}, {"label": "c", "text": "Thẻ <br> trong đoạn văn tạo một đoạn văn mới kèm khoảng trống nhỏ trước và sau đoạn như thẻ <p>.", "answer": false, "level": "VD"}, {"label": "d", "text": "Muốn tiêu đề vừa màu đỏ vừa dùng phông Tahoma, nhóm có thể viết style=\"color:red;font-family:Tahoma\" trong thẻ <h1>.", "answer": true, "level": "VD"}]}, {"id": "DS3", "lesson": "Bài 10", "context": "Trang chủ CLB.html của trường đặt trong thư mục gốc của website, trang thong_tin.html nằm cùng thư mục, còn trang bài tập nằm trong thư mục con bai_tap. Xét các phát biểu sau về liên kết.", "statements": [{"label": "a", "text": "Liên kết được tạo bằng thẻ <a>, thuộc tính href cung cấp địa chỉ của tài nguyên được liên kết.", "answer": true, "level": "NB"}, {"label": "b", "text": "Đường dẫn https://www.nxbgd.vn/ là đường dẫn tương đối vì không chứa tên tệp cụ thể.", "answer": false, "level": "NB"}, {"label": "c", "text": "Từ CLB.html, liên kết tới thong_tin.html cùng thư mục chỉ cần viết href=\"thong_tin.html\".", "answer": true, "level": "TH"}, {"label": "d", "text": "Từ trang bài tập trong thư mục bai_tap, muốn quay về trang chủ CLB.html ở thư mục trên, viết href=\"bai_tap/CLB.html\" là đúng.", "answer": false, "level": "VD"}]}, {"id": "DS1", "lesson": "Bài 4", "context": "Trong giờ thực hành, một học sinh gửi thư điện tử cho giáo viên và dùng lệnh ping để kiểm tra kết nối tới máy chủ của trường. Xét các phát biểu sau về giao thức mạng.", "statements": [{"label": "a", "text": "Giao thức mạng là tập hợp các quy định về cách thức giao tiếp để truyền dữ liệu giữa các đối tượng tham gia mạng.", "answer": true, "level": "NB"}, {"label": "b", "text": "Khi gửi thư điện tử, học sinh dùng giao thức POP3; khi nhận thư, máy dùng giao thức SMTP.", "answer": false, "level": "TH"}, {"label": "c", "text": "Địa chỉ IPv4 của máy học sinh là một số 4 byte, mỗi byte viết ở dạng thập phân và phân tách nhau bởi dấu chấm.", "answer": true, "level": "TH"}, {"label": "d", "text": "Nếu lệnh ping tới tên miền của trường cho kết quả tốt thì địa chỉ MAC của máy học sinh đã được dùng thay cho địa chỉ IP để định tuyến gói tin qua Internet.", "answer": false, "level": "VD"}]}, {"id": "DS4", "lesson": "Bài 12", "context": "Thư viện xã làm biểu mẫu đăng ký Ngày hội đọc sách gồm: họ tên, số điện thoại, chọn một ca tham gia (sáng hoặc chiều), chọn nhiều hoạt động muốn tham gia (kể chuyện, vẽ tranh, đố vui) và nút gửi đăng ký. Xét các phát biểu sau về biểu mẫu này.", "statements": [{"label": "a", "text": "Biểu mẫu hiển thị trên trang web của thư viện tự xử lí và lưu dữ liệu đăng ký vào cơ sở dữ liệu mà không cần ứng dụng trên máy chủ.", "answer": false, "level": "NB"}, {"label": "b", "text": "Nháy chuột vào nhãn “Họ và tên” sẽ đưa con trỏ vào vùng nhập tương ứng nếu thuộc tính for của label khớp với id của input.", "answer": true, "level": "TH"}, {"label": "c", "text": "Với hai ca sáng và chiều mà người đăng ký chỉ chọn một ca, nên dùng checkbox để chọn được cả hai ca cùng lúc.", "answer": false, "level": "TH"}, {"label": "d", "text": "Để người đăng ký chọn nhiều hoạt động cùng lúc và gửi biểu mẫu, thư viện dùng các input type=\"checkbox\" cho từng hoạt động và một input type=\"submit\" làm nút gửi.", "answer": true, "level": "VD"}]}]}};
+function tronMangGH(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function hienHopThoai(msg,coHuy){
+  return new Promise(function(resolve){
+    var ov=$('modalOverlay');$('modalText').textContent=msg;
+    $('modalCancel').style.display=coHuy?'':'none';
+    $('modalOk').textContent=coHuy?'Đồng ý nộp bài':'Đã hiểu';
+    ov.classList.remove('hidden');
+    $('modalOk').onclick=function(){ov.classList.add('hidden');resolve(true);};
+    $('modalCancel').onclick=function(){ov.classList.add('hidden');resolve(false);};
+    $('modalOk').focus();
+  });
+}
+function goiServer(tenHam){
+  var args=Array.prototype.slice.call(arguments,1);
+  if(tenHam==='getQuestions'){
+    var testId=args[0],data=BANK[testId];
+    if(!data) return Promise.reject(new Error('Mã đề không hợp lệ.'));
+    var order=tronMangGH(data.part1.map(function(q,i){return i;}));
+    state.keyMcq=[];var mcq=order.map(function(orig,pos){
+      var q=data.part1[orig];var perm=tronMangGH(q.options.map(function(o,i){return i;}));
+      state.keyMcq.push({orig:orig,optPerm:perm});
+      return {pos:pos,id:q.id,stem:q.stem,options:perm.map(function(oi){return q.options[oi];})};
+    });
+    var ds=[];state.keyDs=[];
+    if(Array.isArray(data.part2)){
+      var dorder=tronMangGH(data.part2.map(function(q,i){return i;}));
+      ds=dorder.map(function(orig,pos){var dq=data.part2[orig];state.keyDs.push({orig:orig});
+        return {pos:pos,id:dq.id,context:dq.context,statements:dq.statements.map(function(st){return{label:st.label,text:st.text};})};});
+    }
+    return Promise.resolve({attemptId:'GH'+Date.now(),durationSeconds:2700,testId:testId,mcq:mcq,ds:ds,
+      practical:(data.part2&&data.part2.text)?data.part2.text:null});
+  }
+  if(tenHam==='submitExam'){
+    var answers=args[1]||{},violations=args[2]||0,practicalText=args[3]||'';
+    var mcqGoc={};(state.keyMcq||[]).forEach(function(m,pos){
+      var v=(answers.mcq||{})[String(pos)];if(v!==undefined&&v!==null&&v!=='')mcqGoc[m.orig]=m.optPerm[Number(v)];});
+    var dsGoc={};(state.keyDs||[]).forEach(function(d,pos){
+      var v=(answers.ds||{})[String(pos)];if(v)dsGoc[d.orig]=v;});
+    var payload={token:TOKEN_GH,source:'github',testId:state.testId,hoTen:state.hoTen,lop:state.lop,
+      violations:violations,mcq:mcqGoc,ds:dsGoc,practicalText:String(practicalText||'').slice(0,5000)};
+    try{localStorage.setItem('pendingSubmit_'+state.testId,JSON.stringify(payload));}catch(e){}
+    return fetch(ENDPOINT_URL,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain;charset=utf-8'},
+      body:JSON.stringify(payload)}).then(function(){
+        try{localStorage.removeItem('pendingSubmit_'+state.testId);}catch(e){}
+        return {submitted:true,violations:violations,status:violations>=3?'VI PHẠM':'Bình thường'};
+      });
+  }
+  return Promise.reject(new Error('Hàm không hỗ trợ trên trang GitHub.'));
+}
+
+function layDeDangChon() {
+  var radios = document.getElementsByName('test');
+  for (var i = 0; i < radios.length; i++) { if (radios[i].checked) return radios[i].value; }
+  return 'tin12-cuoi-hk1-m1';
+}
+
+function capNhatLop() {
+  var testId = layDeDangChon();
+  var sel = $('lop');
+  sel.innerHTML = '';
+  var ds = LOP_THEO_DE[testId];
+  for (var i = 0; i < ds.length; i++) {
+    var opt = document.createElement('option');
+    opt.value = ds[i]; opt.textContent = ds[i];
+    sel.appendChild(opt);
+  }
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+  capNhatLop();
+  var radios = document.getElementsByName('test');
+  for (var i = 0; i < radios.length; i++) { radios[i].addEventListener('change', capNhatLop); }
+  $('examArea').addEventListener('change', capNhatTienDo);
+  $('examArea').addEventListener('input', capNhatTienDo);
+});
+
+/* ---------------- Bắt đầu làm bài ---------------- */
+
+function batDauLamBai() {
+  var hoTen = $('hoTen').value.replace(/\s+/g, ' ').trim();
+  var testId = layDeDangChon();
+  var lop = $('lop').value;
+  var errBox = $('startError');
+  errBox.classList.add('hidden');
+  if (!hoTen) { errBox.textContent = 'Vui lòng nhập họ tên.'; errBox.classList.remove('hidden'); return; }
+  vaoToanManHinh();
+  var btn = $('btnStart');
+  btn.disabled = true; btn.textContent = 'Đang tải đề...';
+  goiServer('getQuestions', testId, hoTen, lop).then(function (res) {
+    state.testId = testId; state.hoTen = hoTen; state.lop = lop;
+    state.attemptId = res.attemptId;
+    state.durationSeconds = res.durationSeconds || 2700;
+    state.remaining = state.durationSeconds;
+    state.mcq = res.mcq || [];
+    state.ds = res.ds || [];
+    state.practical = null;
+    state.totalQuestions = state.mcq.length + state.ds.length + (state.practical ? 1 : 0);
+    state.violations = 0; state.submitted = false;
+    hienManHinhThi();
+  }).catch(function (err) {
+    errBox.textContent = err.message;
+    errBox.classList.remove('hidden');
+    btn.disabled = false; btn.textContent = 'Bắt đầu làm bài';
+  });
+}
+
+function hienManHinhThi() {
+  $('screen-start').classList.add('hidden');
+  $('screen-exam').classList.remove('hidden');
+  $('examInfo').textContent = state.hoTen + ' — Lớp ' + state.lop + ' — Tin 12 ' + (TEN_MA_DE[state.testId] || '');
+  veCauHoi();
+  capNhatTienDo();
+  batChongGianLan();
+  batDongHo();
+  window.scrollTo(0, 0);
+}
+
+/* ---------------- Vẽ câu hỏi ---------------- */
+
+function esc(s) {
+  return String(s == null ? '' : s)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function veCauHoi() {
+  var html = '';
+  var nav = '';
+  var so = 0;
+
+  for (var i = 0; i < state.mcq.length; i++) {
+    so++;
+    var q = state.mcq[i];
+    nav += '<button type="button" data-q="mcq-' + i + '" onclick="nhayDenCau(\'q-mcq-' + i + '\', this)">' + so + '</button>';
+    html += '<div class="q" id="q-mcq-' + i + '">';
+    html += '<div class="q-head">Câu ' + so + ' (trắc nghiệm)</div>';
+    html += '<div class="stem">' + esc(q.stem) + '</div>';
+    for (var o = 0; o < q.options.length; o++) {
+      html += '<label class="opt"><input type="radio" name="mcq-' + i + '" value="' + o + '">' +
+        '<b>' + LETTERS[o] + '.</b> ' + esc(q.options[o]) + '</label>';
+    }
+    html += '</div>';
+  }
+
+  for (var j = 0; j < state.ds.length; j++) {
+    so++;
+    var dq = state.ds[j];
+    nav += '<button type="button" data-q="ds-' + j + '" onclick="nhayDenCau(\'q-ds-' + j + '\', this)">' + so + '</button>';
+    html += '<div class="q" id="q-ds-' + j + '">';
+    html += '<div class="q-head">Câu ' + so + ' (Đúng / Sai)</div>';
+    html += '<div class="ctx">' + esc(dq.context) + '</div>';
+    for (var s = 0; s < dq.statements.length; s++) {
+      var st = dq.statements[s];
+      html += '<div class="ds-row"><div class="st-text"><b>' + esc(st.label) + '.</b> ' + esc(st.text) + '</div>' +
+        '<div class="st-choice">' +
+        '<label><input type="radio" name="ds-' + j + '-' + st.label + '" value="true">Đúng</label>' +
+        '<label><input type="radio" name="ds-' + j + '-' + st.label + '" value="false">Sai</label>' +
+        '</div></div>';
+    }
+    html += '</div>';
+  }
+
+  if (state.practical) {
+    so++;
+    nav += '<button type="button" data-q="practical" onclick="nhayDenCau(\'q-practical\', this)">TH</button>';
+    html += '<div class="q" id="q-practical">';
+    html += '<div class="q-head">Bài thực hành SQL (2,0 điểm — giáo viên chấm sau)</div>';
+    html += '<div class="ctx">' + esc(state.practical).replace(/\n/g, '<br>') + '</div>';
+    html += '<label class="lbl" for="practicalText">Bài làm của em (viết các câu lệnh SQL vào ô dưới đây):</label>';
+    html += '<textarea class="practical" id="practicalText" placeholder="Ví dụ: CREATE TABLE casi (...);"></textarea>';
+    html += '</div>';
+  }
+
+  $('examArea').innerHTML = html;
+  $('navButtons').innerHTML = nav;
+}
+
+function nhayDenCau(id, btn) {
+  var el = $(id);
+  if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  var btns = $('navButtons').getElementsByTagName('button');
+  for (var i = 0; i < btns.length; i++) btns[i].classList.remove('current');
+  if (btn) btn.classList.add('current');
+}
+
+/* ---------------- Tiến độ ---------------- */
+
+function demDaLam() {
+  var done = 0;
+  for (var i = 0; i < state.mcq.length; i++) {
+    if (document.querySelector('input[name="mcq-' + i + '"]:checked')) done++;
+  }
+  for (var j = 0; j < state.ds.length; j++) {
+    var dq = state.ds[j];
+    var du = true;
+    for (var s = 0; s < dq.statements.length; s++) {
+      if (!document.querySelector('input[name="ds-' + j + '-' + dq.statements[s].label + '"]:checked')) { du = false; break; }
+    }
+    if (du) done++;
+  }
+  if (state.practical) {
+    var t = $('practicalText');
+    if (t && t.value.trim()) done++;
+  }
+  return done;
+}
+
+function capNhatTienDo() {
+  if (!state.examActive && state.totalQuestions === 0) return;
+  var done = demDaLam();
+  $('progress').textContent = 'Đã làm ' + done + '/' + state.totalQuestions + ' câu';
+  for (var i = 0; i < state.mcq.length; i++) {
+    var b = document.querySelector('#navButtons button[data-q="mcq-' + i + '"]');
+    if (b) b.classList.toggle('done', !!document.querySelector('input[name="mcq-' + i + '"]:checked'));
+  }
+  for (var j = 0; j < state.ds.length; j++) {
+    var dq = state.ds[j];
+    var du = true;
+    for (var s = 0; s < dq.statements.length; s++) {
+      if (!document.querySelector('input[name="ds-' + j + '-' + dq.statements[s].label + '"]:checked')) { du = false; break; }
+    }
+    var b2 = document.querySelector('#navButtons button[data-q="ds-' + j + '"]');
+    if (b2) b2.classList.toggle('done', du);
+  }
+  if (state.practical) {
+    var t = $('practicalText');
+    var b3 = document.querySelector('#navButtons button[data-q="practical"]');
+    if (b3) b3.classList.toggle('done', !!(t && t.value.trim()));
+  }
+}
+
+/* ---------------- Đồng hồ ---------------- */
+
+function dinhDangThoiGian(giay) {
+  var m = Math.floor(giay / 60);
+  var s = giay % 60;
+  return (m < 10 ? '0' + m : '' + m) + ':' + (s < 10 ? '0' + s : '' + s);
+}
+
+function batDongHo() {
+  var timerEl = $('timer');
+  timerEl.textContent = dinhDangThoiGian(state.remaining);
+  state.timerId = setInterval(function () {
+    if (state.submitted) { clearInterval(state.timerId); return; }
+    state.remaining--;
+    timerEl.textContent = dinhDangThoiGian(Math.max(0, state.remaining));
+    if (state.remaining <= 300) timerEl.classList.add('low');
+    if (state.remaining <= 0) {
+      clearInterval(state.timerId);
+      hienCanhBao('Hết thời gian làm bài. Hệ thống đang tự nộp bài...');
+      nopBai(false);
+    }
+  }, 1000);
+}
+
+/* ---------------- Toàn màn hình ---------------- */
+
+function laCheDoToanManHinh() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+}
+
+function vaoToanManHinh() {
+  var el = document.documentElement;
+  try {
+    var p = null;
+    if (el.requestFullscreen) p = el.requestFullscreen();
+    else if (el.webkitRequestFullscreen) p = el.webkitRequestFullscreen();
+    else if (el.msRequestFullscreen) p = el.msRequestFullscreen();
+    if (p && p.catch) p.catch(function () { /* trình duyệt không cho — vẫn làm bài bình thường */ });
+  } catch (e) { /* trình duyệt không cho — vẫn làm bài bình thường */ }
+}
+
+function thoatToanManHinh() {
+  try {
+    if (document.exitFullscreen) document.exitFullscreen();
+    else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    else if (document.msExitFullscreen) document.msExitFullscreen();
+  } catch (e) { /* bỏ qua */ }
+}
+
+/* ---------------- Chống gian lận ---------------- */
+
+function batChongGianLan() {
+  state.examActive = true;
+  history.pushState({ exam: true }, '');
+
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) ghiNhanViPham('chuyển tab hoặc thu nhỏ cửa sổ');
+  });
+  window.addEventListener('blur', function () {
+    ghiNhanViPham('rời khỏi cửa sổ làm bài');
+  });
+  document.addEventListener('fullscreenchange', function () {
+    if (!laCheDoToanManHinh()) ghiNhanViPham('thoát chế độ toàn màn hình');
+  });
+  document.addEventListener('webkitfullscreenchange', function () {
+    if (!laCheDoToanManHinh()) ghiNhanViPham('thoát chế độ toàn màn hình');
+  });
+  // Bấm chuột vào vùng làm bài mà chưa ở toàn màn hình thì vào lại toàn màn hình.
+  $('examArea').addEventListener('click', function () {
+    if (state.examActive && !state.submitted && !laCheDoToanManHinh()) vaoToanManHinh();
+  });
+
+  var area = $('examArea');
+  area.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+  ['copy', 'cut', 'paste'].forEach(function (evt) {
+    area.addEventListener(evt, function (e) { e.preventDefault(); });
+  });
+  area.addEventListener('keydown', function (e) {
+    if ((e.ctrlKey || e.metaKey) && ['c', 'x', 'v'].indexOf(e.key.toLowerCase()) !== -1) e.preventDefault();
+  });
+
+  window.addEventListener('popstate', function () {
+    if (state.examActive && !state.submitted) {
+      history.pushState({ exam: true }, '');
+      hienCanhBao('Không thể quay lại trong khi đang làm bài.');
+    }
+  });
+  window.addEventListener('beforeunload', function (e) {
+    if (state.examActive && !state.submitted) {
+      e.preventDefault();
+      e.returnValue = 'Bài làm chưa được nộp. Bạn có chắc muốn rời khỏi trang?';
+    }
+  });
+}
+
+function hienCanhBao(msg) {
+  var b = $('warnBanner');
+  b.textContent = msg;
+  b.classList.remove('hidden');
+}
+
+function ghiNhanViPham(lyDo) {
+  if (!state.examActive || state.submitted) return;
+  var now = Date.now();
+  // Chống đếm trùng: visibilitychange + blur thường đi cùng một lần chuyển tab.
+  if (now - state.lastViolationAt < 1000) return;
+  state.lastViolationAt = now;
+  state.violations++;
+  $('violInfo').textContent = 'Vi phạm: ' + state.violations + ' lần';
+  if (state.violations >= MAX_VIOLATIONS) {
+    hienCanhBao('Bạn đã vi phạm lần thứ 3 (' + lyDo + '). Hệ thống đang tự nộp bài...');
+    nopBai(false);
+  } else {
+    hienCanhBao('CẢNH BÁO lần ' + state.violations + '/' + MAX_VIOLATIONS +
+      ': Bạn vừa ' + lyDo + '. Nếu đủ 3 lần, hệ thống sẽ tự nộp bài và đánh dấu VI PHẠM.');
+  }
+}
+
+/* ---------------- Nộp bài ---------------- */
+
+function thuThapDapAn() {
+  var answers = { mcq: {}, ds: {} };
+  for (var i = 0; i < state.mcq.length; i++) {
+    var c = document.querySelector('input[name="mcq-' + i + '"]:checked');
+    if (c) answers.mcq[String(i)] = Number(c.value);
+  }
+  for (var j = 0; j < state.ds.length; j++) {
+    var dq = state.ds[j];
+    var obj = {};
+    var coGi = false;
+    for (var s = 0; s < dq.statements.length; s++) {
+      var lab = dq.statements[s].label;
+      var r = document.querySelector('input[name="ds-' + j + '-' + lab + '"]:checked');
+      if (r) { obj[lab] = (r.value === 'true'); coGi = true; }
+    }
+    if (coGi) answers.ds[String(j)] = obj;
+  }
+  return answers;
+}
+
+/* Nộp bài có tự thử lại: cả lớp nộp cùng lúc, máy chủ xếp hàng xử lí lần lượt.
+   Thử lại tối đa 6 lần với khoảng chờ tăng dần + ngẫu nhiên để giãn tải.
+   Lỗi "đã nộp bài" / "phiên không tồn tại" KHÔNG thử lại: bài có thể đã ghi nhận,
+   học sinh báo giáo viên kiểm tra KetQua thay vì làm lại. */
+function guiNopBai(answers, practicalText, lan) {
+  lan = lan || 1;
+  hienCanhBao('Đang nộp bài' + (lan > 1 ? ' (lần ' + lan + ')' : '') +
+    '... Không đóng tab, không tắt máy, chờ màn hình kết quả.');
+  return goiServer('submitExam', state.attemptId, answers, state.violations, practicalText)
+    .catch(function (err) {
+      var msg = err && err.message ? err.message : '';
+      if (/đã nộp bài|không tồn tại/.test(msg)) throw err;
+      if (lan >= 6) throw err;
+      var cho = Math.min(25000, 2000 * Math.pow(2, lan - 1)) + Math.floor(Math.random() * 3000);
+      return new Promise(function (resolve) { setTimeout(resolve, cho); })
+        .then(function () { return guiNopBai(answers, practicalText, lan + 1); });
+    });
+}
+
+function nopBai(thuCong) {
+  if (state.submitted) return;
+  var chuaLam = state.totalQuestions - demDaLam();
+  if (thuCong) {
+    var msg = 'Bạn có chắc muốn nộp bài?';
+    if (chuaLam > 0) msg += ' Bạn còn ' + chuaLam + ' câu chưa làm.';
+    hienHopThoai(msg, true).then(function (ok) { if (ok) thucHienNop(false); });
+    return;
+  }
+  thucHienNop(true);
+}
+function thucHienNop(tuDong) {
+  state.submitted = true;
+  if (state.timerId) clearInterval(state.timerId);
+  $('btnSubmit').disabled = true;
+  $('btnSubmit2').disabled = true;
+  var inputs = $('examArea').querySelectorAll('input, textarea');
+  for (var ii = 0; ii < inputs.length; ii++) inputs[ii].disabled = true;
+  var practicalText = '';
+  var pt = $('practicalText');
+  if (pt) practicalText = pt.value;
+  var tre = thuCong ? 0 : Math.floor(Math.random() * 15000);
+  if (tre > 0) hienCanhBao('Hết giờ. Hệ thống sẽ tự nộp bài trong ít giây nữa, không đóng tab...');
+  setTimeout(function () {
+  guiNopBai(thuThapDapAn(), practicalText).then(function (res) {
+    state.examActive = false;
+    thoatToanManHinh();
+    hienKetQua(res);
+  }).catch(function (err) {
+    // Giữ khóa đáp án: bài đã chốt khi bấm nộp/hết giờ, chỉ mở nút để nộp lại
+    // đúng bài đó, không cho sửa đáp án sau khi đã chốt.
+    state.submitted = false;
+    $('btnSubmit').disabled = false;
+    $('btnSubmit2').disabled = false;
+    if (/đã nộp bài|không tồn tại/.test(err.message || '')) {
+      hienHopThoai('Hệ thống báo: ' + err.message + ' Bài của bạn có thể đã được ghi nhận. Không làm lại, không tải lại trang — báo ngay cho giáo viên kiểm tra kết quả.', false);
+    } else {
+      hienHopThoai('Nộp bài chưa thành công: ' + err.message + ' Hãy bấm Nộp bài lại. Nếu lỗi lặp lại, báo ngay cho giáo viên.', false);
+    }
+  });
+  }, tre);
+}
+
+function hienKetQua(res) {
+  $('screen-exam').classList.add('hidden');
+  $('screen-result').classList.remove('hidden');
+  $('resultWho').textContent = state.hoTen + ' — Lớp ' + state.lop + ' — Tin 12 — cuối HK1 — ' + (TEN_MA_DE[state.testId] || '');
+  var html = '';
+  if (res.status === 'VI PHẠM') html += '<p class="err">Bài làm bị đánh dấu VI PHẠM (3 lần rời khỏi cửa sổ làm bài).</p>';
+  $('resultScore').innerHTML = html;
+  $('resultViol').textContent = res.violations > 0
+    ? 'Số lần vi phạm: ' + res.violations + ' lần.'
+    : 'Không có vi phạm.';
+  window.scrollTo(0, 0);
+}
+
+</script>
+<div id="modalOverlay" class="hidden" role="dialog" aria-modal="true"><div id="modalBox"><div id="modalText"></div><div class="row"><button class="btn btn-secondary" id="modalCancel" type="button">Quay lại</button><button class="btn btn-danger" id="modalOk" type="button">Đồng ý nộp bài</button></div></div></div>
+</body>
+</html>
