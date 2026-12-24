@@ -65,6 +65,11 @@
   .ds-row .st-choice { white-space: nowrap; font-size: 17px; }
   .ds-row .st-choice label { margin-left: 14px; cursor: pointer; }
   .ds-row .st-choice input { transform: scale(1.25); margin-right: 6px; }
+
+  code.tk, .code-block { font-family: Consolas, "Courier New", ui-monospace, monospace; font-size: 0.94em; }
+  code.tk { background: #eef2f7; border: 1px solid #c9d4e0; border-radius: 6px; padding: 0 5px; overflow-wrap: anywhere; }
+  .code-block { display: block; background: #f4f7fb; border: 1px solid #c9d4e0; border-left: 4px solid #0b5394; border-radius: 8px; padding: 10px 12px; margin: 8px 0; white-space: pre; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.6; text-align: left; max-width: 100%; box-sizing: border-box; }
+  .opt .code-block { flex: 1; min-width: 0; }
   textarea.practical { min-height: 180px; font-family: Consolas, "Courier New", monospace; font-size: 16px; }
   .big-score { font-size: 44px; font-weight: bold; color: #0b5394; margin: 10px 0; }
   table.res { width: 100%; border-collapse: collapse; font-size: 15px; }
@@ -390,6 +395,118 @@ function esc(s) {
     .replace(/"/g, '&quot;');
 }
 
+      const CSS_PROPS = "color|background|background-color|font-family|font-size|font-style|font-weight|text-align|text-decoration|text-indent|line-height|margin|margin-top|margin-bottom|margin-left|margin-right|padding|padding-top|padding-bottom|padding-left|padding-right|border|border-radius|width|height|max-width|display|list-style|list-style-type|vertical-align|letter-spacing";
+      function prettyHtml(code) {
+        const toks = code.split(/(<[^>]*>)/g).filter((t) => t !== "");
+        const voidTags = { br: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, source: 1 };
+        const lines = [];
+        let depth = 0;
+        for (let i = 0; i < toks.length; i++) {
+          const t = toks[i];
+          const m = t.match(/^<\s*(\/?)\s*([a-zA-Z][\w-]*)/);
+          if (!m) {
+            const txt = t.trim();
+            if (txt) lines.push("  ".repeat(depth) + txt);
+            continue;
+          }
+          const closing = m[1] === "/";
+          const name = m[2].toLowerCase();
+          if (closing) depth = Math.max(0, depth - 1);
+          /* Keep <p>short text</p> style elements on one line. */
+          if (!closing && !voidTags[name] && i + 2 < toks.length &&
+              !/^</.test(toks[i + 1]) && toks[i + 1].trim().length <= 48 &&
+              new RegExp("^<\\s*/\\s*" + name + "\\s*>$").test(toks[i + 2]) &&
+              (t + toks[i + 1] + toks[i + 2]).length <= 76) {
+            lines.push("  ".repeat(depth) + t + toks[i + 1].trim() + toks[i + 2]);
+            i += 2;
+            continue;
+          }
+          lines.push("  ".repeat(depth) + t);
+          if (!closing && !voidTags[name] && !/\/>$/.test(t) && !/^<!/.test(t)) depth++;
+        }
+        return lines.join("\n");
+      }
+      function prettyCss(code) {
+        const brace = code.indexOf("{");
+        if (brace === -1) {
+          return code.split(";").map((d) => d.trim()).filter(Boolean)
+            .map((d) => d + ";").join("\n");
+        }
+        const sel = code.slice(0, brace).trim();
+        const body = code.slice(brace + 1, code.lastIndexOf("}"));
+        const decls = body.split(";").map((d) => d.trim()).filter(Boolean);
+        if (decls.length <= 1 && code.length <= 52) return code.trim();
+        return (sel ? sel + " {\n" : "{\n") +
+          decls.map((d) => "  " + d + ";").join("\n") + "\n}";
+      }
+      function prettySql(code) {
+        return code.trim()
+          .replace(/\s+(FROM|WHERE|JOIN|LEFT JOIN|RIGHT JOIN|INNER JOIN|GROUP BY|ORDER BY|HAVING|VALUES|SET)\b/gi, "\n$1")
+          .replace(/,\s*/g, ",\n  ");
+      }
+      function codeHtml(code, kind) {
+        const tags = (code.match(/<[^>]*>/g) || []).length;
+        const decls = (code.match(/;/g) || []).length;
+        const block = kind === "sql" ? code.length > 52
+          : kind === "css" ? (decls >= 2 || code.length > 52)
+          : (tags >= 3 || code.length > 72);
+        if (!block) return '<code class="tk">' + esc(code.trim()) + "</code>";
+        const pretty = kind === "css" ? prettyCss(code)
+          : kind === "sql" ? prettySql(code) : prettyHtml(code);
+        return '<span class="code-block" role="code">' + esc(pretty) + "</span>";
+      }
+      function fmt(s) {
+        const text = String(s == null ? "" : s);
+        const spans = [];
+        const push = (start, end, kind) => {
+          if (end <= start) return;
+          if (spans.some((sp) => start < sp.end && end > sp.start)) return;
+          spans.push({ start, end, kind });
+        };
+        let m;
+        /* CSS rules: selector { declarations } and bare { declarations } */
+        const cssRule = new RegExp("(?:^|(?<=[\\s:;,.(\"']))((?:[.#]?[\\w-]+(?:\\s*[>+~]\\s*[.#]?[\\w-]+|\\s+[.#]?[\\w-]+|,\\s*[.#]?[\\w-]+)*\\s*)?\\{[^{}]*\\})", "g");
+        while ((m = cssRule.exec(text))) {
+          if (m[1].includes(":") || m[1].trim().startsWith("{") === false)
+            push(m.index + m[0].length - m[1].length, m.index + m[0].length, "css");
+        }
+        /* HTML runs: tags plus short element content between them.
+           Prose between two separate mentions (spaces on both sides) breaks the run. */
+        const tagRe = /<[^>]*>/g;
+        let run = null;
+        while ((m = tagRe.exec(text))) {
+          if (!run) { run = { start: m.index, end: m.index + m[0].length }; continue; }
+          const gap = text.slice(run.end, m.index);
+          const joinable = gap === "" || gap === "…" ||
+            (gap.length <= 80 && !/^\s/.test(gap) && !/\s$/.test(gap));
+          if (joinable) run.end = m.index + m[0].length;
+          else { push(run.start, run.end, "html"); run = { start: m.index, end: m.index + m[0].length }; }
+        }
+        if (run) push(run.start, run.end, "html");
+        /* style="..." and other attribute fragments */
+        const attr = /\b(?:style|href|src|alt|id|class|name|type|value|target|rel|width|height|poster|colspan|rowspan|required|checked|selected|disabled|readonly|placeholder|for|method|action|enctype|accept|pattern|maxlength|minlength|min|max|step|rows|cols|multiple|controls|autoplay|loop|muted|open)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s,.;:)]+))?/g;
+        while ((m = attr.exec(text))) push(m.index, m.index + m[0].length, "css");
+        /* CSS declaration sequences: color: red; font-size: 18px; */
+        const decl = new RegExp("\\b(?:" + CSS_PROPS + ")\\s*:\\s*[^;{}<>]+;(?:\\s*(?:" + CSS_PROPS + ")\\s*:\\s*[^;{}<>]+;)*", "g");
+        while ((m = decl.exec(text))) push(m.index, m.index + m[0].length, "css");
+        /* SQL statements */
+        const sql = /\b(?:SELECT\b[^.;<>]*\bFROM\b[^.;<>]*|INSERT\s+INTO\b[^.;<>]*|UPDATE\b[^.;<>]*\bSET\b[^.;<>]*|DELETE\s+FROM\b[^.;<>]*|CREATE\s+TABLE\b[^.;<>]*)/gi;
+        while ((m = sql.exec(text))) push(m.index, m.index + m[0].length, "sql");
+        /* Bare CSS selectors: .hop p, #id, h2 ~ p, div > p */
+        const sel = /(?<![\w-])(?:[.#][\w-]+(?:\s*[>+~]\s*[.#]?[\w-]+|\s+[.#]?[\w-]+)?|[\w-]+\s*[>+~]\s*[.#]?[\w-]+)(?=[\s,.;:)!?]|$)/g;
+        while ((m = sel.exec(text))) {
+          if (/\.(?:html|css|png|jpg|jpeg|gif|mp3|mp4|txt|js)$/.test(m[0])) continue;
+          push(m.index, m.index + m[0].length, "css");
+        }
+        spans.sort((a, b) => a.start - b.start);
+        let out = "", pos = 0;
+        spans.forEach((sp) => {
+          out += esc(text.slice(pos, sp.start)).replace(/\n/g, "<br>");
+          out += codeHtml(text.slice(sp.start, sp.end), sp.kind);
+          pos = sp.end;
+        });
+        return out + esc(text.slice(pos)).replace(/\n/g, "<br>");
+      }
 function veCauHoi() {
   var html = '';
   var nav = '';
@@ -401,10 +518,10 @@ function veCauHoi() {
     nav += '<button type="button" data-q="mcq-' + i + '" onclick="nhayDenCau(\'q-mcq-' + i + '\', this)">' + so + '</button>';
     html += '<div class="q" id="q-mcq-' + i + '">';
     html += '<div class="q-head">Câu ' + so + ' (trắc nghiệm)</div>';
-    html += '<div class="stem">' + esc(q.stem) + '</div>';
+    html += '<div class="stem">' + fmt(q.stem) + '</div>';
     for (var o = 0; o < q.options.length; o++) {
       html += '<label class="opt"><input type="radio" name="mcq-' + i + '" value="' + o + '">' +
-        '<b>' + LETTERS[o] + '.</b> ' + esc(q.options[o]) + '</label>';
+        '<b>' + LETTERS[o] + '.</b> ' + fmt(q.options[o]) + '</label>';
     }
     html += '</div>';
   }
@@ -415,10 +532,10 @@ function veCauHoi() {
     nav += '<button type="button" data-q="ds-' + j + '" onclick="nhayDenCau(\'q-ds-' + j + '\', this)">' + so + '</button>';
     html += '<div class="q" id="q-ds-' + j + '">';
     html += '<div class="q-head">Câu ' + so + ' (Đúng / Sai)</div>';
-    html += '<div class="ctx">' + esc(dq.context) + '</div>';
+    html += '<div class="ctx">' + fmt(dq.context) + '</div>';
     for (var s = 0; s < dq.statements.length; s++) {
       var st = dq.statements[s];
-      html += '<div class="ds-row"><div class="st-text"><b>' + esc(st.label) + '.</b> ' + esc(st.text) + '</div>' +
+      html += '<div class="ds-row"><div class="st-text"><b>' + esc(st.label) + '.</b> ' + fmt(st.text) + '</div>' +
         '<div class="st-choice">' +
         '<label><input type="radio" name="ds-' + j + '-' + st.label + '" value="true">Đúng</label>' +
         '<label><input type="radio" name="ds-' + j + '-' + st.label + '" value="false">Sai</label>' +
@@ -432,7 +549,7 @@ function veCauHoi() {
     nav += '<button type="button" data-q="practical" onclick="nhayDenCau(\'q-practical\', this)">TH</button>';
     html += '<div class="q" id="q-practical">';
     html += '<div class="q-head">Bài thực hành SQL (2,0 điểm — giáo viên chấm sau)</div>';
-    html += '<div class="ctx">' + esc(state.practical).replace(/\n/g, '<br>') + '</div>';
+    html += '<div class="ctx">' + fmt(state.practical) + '</div>';
     html += '<label class="lbl" for="practicalText">Bài làm của em (viết các câu lệnh SQL vào ô dưới đây):</label>';
     html += '<textarea class="practical" id="practicalText" placeholder="Ví dụ: CREATE TABLE casi (...);"></textarea>';
     html += '</div>';
