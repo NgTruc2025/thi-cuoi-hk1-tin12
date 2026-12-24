@@ -68,7 +68,7 @@
 
   code.tk, .code-block { font-family: Consolas, "Courier New", ui-monospace, monospace; font-size: 0.94em; }
   code.tk { background: #eef2f7; border: 1px solid #c9d4e0; border-radius: 6px; padding: 0 5px; overflow-wrap: anywhere; }
-  .code-block { display: block; background: #f4f7fb; border: 1px solid #c9d4e0; border-left: 4px solid #0b5394; border-radius: 8px; padding: 10px 12px; margin: 8px 0; white-space: pre; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.6; text-align: left; max-width: 100%; box-sizing: border-box; }
+  .code-block { display: block; background: #f4f7fb; border: 1px solid #c9d4e0; border-left: 4px solid #0b5394; border-radius: 8px; padding: 10px 12px; margin: 8px 0; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: auto; -webkit-overflow-scrolling: touch; line-height: 1.6; text-align: left; max-width: 100%; box-sizing: border-box; }
   .opt .code-block { flex: 1; min-width: 0; }
   textarea.practical { min-height: 180px; font-family: Consolas, "Courier New", monospace; font-size: 16px; }
   .big-score { font-size: 44px; font-weight: bold; color: #0b5394; margin: 10px 0; }
@@ -427,6 +427,9 @@ function esc(s) {
         return lines.join("\n");
       }
       function prettyCss(code) {
+        const rules = code.match(/[^ {}][^{}]*\{[^{}]*\}/g);
+        if (rules && rules.length > 1)
+          return rules.map((r) => prettyCss(r.trim())).join("\n");
         const brace = code.indexOf("{");
         if (brace === -1) {
           return code.split(";").map((d) => d.trim()).filter(Boolean)
@@ -449,7 +452,7 @@ function esc(s) {
         const decls = (code.match(/;/g) || []).length;
         const block = kind === "sql" ? code.length > 52
           : kind === "css" ? (decls >= 2 || code.length > 52)
-          : (tags >= 3 || code.length > 72);
+          : tags >= 3;
         if (!block) return '<code class="tk">' + esc(code.trim()) + "</code>";
         const pretty = kind === "css" ? prettyCss(code)
           : kind === "sql" ? prettySql(code) : prettyHtml(code);
@@ -464,25 +467,54 @@ function esc(s) {
           spans.push({ start, end, kind });
         };
         let m;
+        /* HTML code units first, so attributes/CSS inside an element are
+           not fragmented. A unit is a whole element (matching open/close),
+           a void tag, or a lone tag mention. Adjacent units separated only
+           by whitespace merge into ONE code run; prose between units keeps
+           them apart. This keeps a continuous multi-tag snippet together
+           as a single block instead of scattering chips through the text. */
+        const tagRe = /<[^>]*>/g;
+        const toks = [];
+        while ((m = tagRe.exec(text))) {
+          const tm = m[0].match(/^<\s*(\/?)\s*([a-zA-Z][\w-]*)/);
+          toks.push({ start: m.index, end: m.index + m[0].length,
+            closing: !!(tm && tm[1] === "/"),
+            name: tm ? tm[2].toLowerCase() : "",
+            raw: m[0] });
+        }
+        const voidTags = { br: 1, hr: 1, img: 1, input: 1, link: 1, meta: 1, source: 1 };
+        const units = [];
+        const used = new Array(toks.length).fill(false);
+        for (let i = 0; i < toks.length; i++) {
+          const t = toks[i];
+          if (t.closing || voidTags[t.name] || /\/>$/.test(t.raw) || !t.name) continue;
+          let depth = 1, j = i + 1;
+          while (j < toks.length && depth > 0) {
+            if (toks[j].name === t.name) depth += toks[j].closing ? -1 : 1;
+            if (depth > 0) j++;
+          }
+          if (depth !== 0) continue;
+          const inner = text.slice(t.end, toks[j].start);
+          /* "cặp thẻ <a> và </a>" is a mention, not an element. */
+          if (/^\s*(và|,|hoặc)\s*$/.test(inner)) continue;
+          units.push({ start: t.start, end: toks[j].end });
+          for (let k = i; k <= j; k++) used[k] = true;
+          i = j;
+        }
+        toks.forEach((t, i) => { if (!used[i]) units.push({ start: t.start, end: t.end }); });
+        units.sort((a, b) => a.start - b.start);
+        let run = null;
+        units.forEach((u) => {
+          if (run && /^\s*$/.test(text.slice(run.end, u.start))) run.end = u.end;
+          else { if (run) push(run.start, run.end, "html"); run = { start: u.start, end: u.end }; }
+        });
+        if (run) push(run.start, run.end, "html");
         /* CSS rules: selector { declarations } and bare { declarations } */
         const cssRule = new RegExp("(?:^|(?<=[\\s:;,.(\"']))((?:[.#]?[\\w-]+(?:\\s*[>+~]\\s*[.#]?[\\w-]+|\\s+[.#]?[\\w-]+|,\\s*[.#]?[\\w-]+)*\\s*)?\\{[^{}]*\\})", "g");
         while ((m = cssRule.exec(text))) {
           if (m[1].includes(":") || m[1].trim().startsWith("{") === false)
             push(m.index + m[0].length - m[1].length, m.index + m[0].length, "css");
         }
-        /* HTML runs: tags plus short element content between them.
-           Prose between two separate mentions (spaces on both sides) breaks the run. */
-        const tagRe = /<[^>]*>/g;
-        let run = null;
-        while ((m = tagRe.exec(text))) {
-          if (!run) { run = { start: m.index, end: m.index + m[0].length }; continue; }
-          const gap = text.slice(run.end, m.index);
-          const joinable = gap === "" || gap === "…" ||
-            (gap.length <= 80 && !/^\s/.test(gap) && !/\s$/.test(gap));
-          if (joinable) run.end = m.index + m[0].length;
-          else { push(run.start, run.end, "html"); run = { start: m.index, end: m.index + m[0].length }; }
-        }
-        if (run) push(run.start, run.end, "html");
         /* style="..." and other attribute fragments */
         const attr = /\b(?:style|href|src|alt|id|class|name|type|value|target|rel|width|height|poster|colspan|rowspan|required|checked|selected|disabled|readonly|placeholder|for|method|action|enctype|accept|pattern|maxlength|minlength|min|max|step|rows|cols|multiple|controls|autoplay|loop|muted|open)(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s,.;:)]+))?/g;
         while ((m = attr.exec(text))) push(m.index, m.index + m[0].length, "css");
@@ -498,9 +530,18 @@ function esc(s) {
           if (/\.(?:html|css|png|jpg|jpeg|gif|mp3|mp4|txt|js)$/.test(m[0])) continue;
           push(m.index, m.index + m[0].length, "css");
         }
+        /* Merge same-kind spans separated only by whitespace (e.g. two
+           consecutive CSS rules) into one block. */
         spans.sort((a, b) => a.start - b.start);
-        let out = "", pos = 0;
+        const merged = [];
         spans.forEach((sp) => {
+          const last = merged[merged.length - 1];
+          if (last && last.kind === sp.kind && /^\s+$/.test(text.slice(last.end, sp.start)))
+            last.end = sp.end;
+          else merged.push({ start: sp.start, end: sp.end, kind: sp.kind });
+        });
+        let out = "", pos = 0;
+        merged.forEach((sp) => {
           out += esc(text.slice(pos, sp.start)).replace(/\n/g, "<br>");
           out += codeHtml(text.slice(sp.start, sp.end), sp.kind);
           pos = sp.end;
