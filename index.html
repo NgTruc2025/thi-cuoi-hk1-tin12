@@ -97,6 +97,23 @@
     <p>Trường THPT Giá Rai &bull; Làm bài trên máy tính &bull; Thời gian: 45 phút</p>
   </header>
 
+  <!-- ================= MÀN HÌNH TẠM KHÓA ================= -->
+  <div id="screen-locked" class="hidden">
+    <div class="card center">
+      <h2>Đề thi đang tạm khóa</h2>
+      <p>Đề thi cuối học kì I môn Tin học 12 đang tạm khóa.<br>Học sinh chờ hướng dẫn của giáo viên.</p>
+      <hr style="border:none;border-top:1px solid #d7e0ea;margin:22px 0">
+      <h3 style="color:#0b5394;margin:0 0 10px">Giáo viên mở khóa</h3>
+      <input type="password" id="gvPassKhoa" placeholder="Mật khẩu giáo viên" autocomplete="off"
+             onkeydown="if(event.key==='Enter')moKhoaGV()">
+      <div class="center" style="margin-top:14px">
+        <button class="btn" type="button" id="btnMoKhoa" onclick="moKhoaGV()">Mở khóa đề thi</button>
+      </div>
+      <p class="muted">Mở khóa trong 3 giờ cho phiên thi, hết giờ đề tự khóa lại. Học sinh tải lại trang sau khi giáo viên mở khóa.</p>
+      <div class="err hidden" id="moKhoaError"></div>
+    </div>
+  </div>
+
   <!-- ================= MÀN HÌNH BẮT ĐẦU ================= -->
   <div id="screen-start">
     <div class="card">
@@ -144,6 +161,7 @@
 
       <div class="center" style="margin-top:20px">
         <button class="btn" id="btnStart" onclick="batDauLamBai()">Bắt đầu làm bài</button>
+        <div style="margin-top:8px"><button class="linklike" type="button" onclick="khoaLaiGV()">Giáo viên: khóa đề lại</button></div>
         <div class="err hidden" id="startError"></div>
       </div>
     </div>
@@ -205,6 +223,11 @@ var TEN_MA_DE = {
 var LETTERS = ['A', 'B', 'C', 'D'];
 var MAX_VIOLATIONS = 3;
 
+/* TẠM KHÓA ĐỀ THI (24/12/2026 theo yêu cầu giáo viên).
+   MỞ KHÓA: đổi true thành false ở dòng dưới, đồng thời đổi cờ DE_THI_DANG_KHOA
+   trong file cầu nối Drive Code-cuoi-HK1-Tin12-70-30-gs.txt thành false. */
+var DE_THI_DANG_KHOA = true;
+
 var state = {
   testId: 'tin12-cuoi-hk1-m1',
   hoTen: '',
@@ -257,6 +280,7 @@ function guiPayloadGH(payload){
   return fetch(ENDPOINT_URL,opts);
 }
 function guiLaiBaiTreo(){
+  if (DE_THI_DANG_KHOA) return;
   var keys=[];try{for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i);if(k&&k.indexOf('pendingSubmit_')===0)keys.push(k);}}catch(e){}
   if(!keys.length)return;
   var box=document.createElement('div');
@@ -337,18 +361,78 @@ function capNhatLop() {
   }
 }
 
-document.addEventListener('DOMContentLoaded', function () {
+var daKhoiTaoTrangThi = false;
+function khoiTaoTrangThi() {
+  if (daKhoiTaoTrangThi) return;
+  daKhoiTaoTrangThi = true;
   capNhatLop();
   guiLaiBaiTreo();
   var radios = document.getElementsByName('test');
   for (var i = 0; i < radios.length; i++) { radios[i].addEventListener('change', capNhatLop); }
   $('examArea').addEventListener('change', capNhatTienDo);
   $('examArea').addEventListener('input', capNhatTienDo);
+}
+function hienManHinhThi() {
+  DE_THI_DANG_KHOA = false;
+  $('screen-locked').classList.add('hidden');
+  $('screen-start').classList.remove('hidden');
+  khoiTaoTrangThi();
+}
+function kiemTraTrangThaiKhoa(xong) {
+  var cb = '__cbTrangThaiKhoa' + Date.now();
+  var script = document.createElement('script');
+  var het = setTimeout(function () { donDep(); xong(null); }, 8000);
+  function donDep() { clearTimeout(het); try { delete window[cb]; } catch (e) {} if (script.parentNode) script.parentNode.removeChild(script); }
+  window[cb] = function (res) { donDep(); xong(res); };
+  script.onerror = function () { donDep(); xong(null); };
+  script.src = ENDPOINT_URL + '?action=trangThaiKhoa&callback=' + cb;
+  document.head.appendChild(script);
+}
+function moKhoaGV() {
+  var pass = $('gvPassKhoa').value;
+  var errBox = $('moKhoaError');
+  var btn = $('btnMoKhoa');
+  errBox.classList.add('hidden');
+  if (!pass) { errBox.textContent = 'Vui lòng nhập mật khẩu giáo viên.'; errBox.classList.remove('hidden'); return; }
+  btn.disabled = true; btn.textContent = 'Đang mở khóa...';
+  fetch(ENDPOINT_URL, { method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'moKhoa', password: pass }) }).catch(function () {});
+  var lan = 0;
+  (function choMoKhoa() {
+    setTimeout(function () {
+      kiemTraTrangThaiKhoa(function (res) {
+        if (res && !res.locked) { hienManHinhThi(); return; }
+        if (++lan < 5) { choMoKhoa(); return; }
+        btn.disabled = false; btn.textContent = 'Mở khóa đề thi';
+        errBox.textContent = 'Chưa mở được khóa. Kiểm tra lại mật khẩu giáo viên rồi thử lại.';
+        errBox.classList.remove('hidden');
+      });
+    }, 1500);
+  })();
+}
+function khoaLaiGV() {
+  var pass = window.prompt('Nhập mật khẩu giáo viên để khóa đề lại:');
+  if (!pass) return;
+  fetch(ENDPOINT_URL, { method: 'POST', mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ action: 'khoaLai', password: pass }) }).catch(function () {});
+  setTimeout(function () { location.reload(); }, 2000);
+}
+document.addEventListener('DOMContentLoaded', function () {
+  if (DE_THI_DANG_KHOA) {
+    $('screen-start').classList.add('hidden');
+    $('screen-locked').classList.remove('hidden');
+    kiemTraTrangThaiKhoa(function (res) { if (res && !res.locked) hienManHinhThi(); });
+    return;
+  }
+  khoiTaoTrangThi();
 });
 
 /* ---------------- Bắt đầu làm bài ---------------- */
 
 function batDauLamBai() {
+  if (DE_THI_DANG_KHOA) return;
   var hoTen = $('hoTen').value.replace(/\s+/g, ' ').trim();
   var testId = layDeDangChon();
   var lop = $('lop').value;
@@ -831,6 +915,7 @@ function guiNopBai(answers, practicalText, lan) {
 }
 
 function nopBai(thuCong) {
+  if (DE_THI_DANG_KHOA) return;
   if (state.submitted) return;
   var chuaLam = state.totalQuestions - demDaLam();
   if (thuCong) {
