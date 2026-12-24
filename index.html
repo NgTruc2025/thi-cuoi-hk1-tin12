@@ -540,62 +540,30 @@ function esc(s) {
             last.end = sp.end;
           else merged.push({ start: sp.start, end: sp.end, kind: sp.kind });
         });
-        /* From two substantial code segments up, extract ALL of them into
-           one code block after the prose, one segment per line, so no code
-           stays mixed into the wording. A lone short mention of a tag or
-           attribute stays inline as a chip. */
-        const isSubstantial = (sp) => {
-          const t = text.slice(sp.start, sp.end);
-          if (sp.kind === "sql") return true;
-          if (sp.kind === "css") return /[{};]/.test(t);
-          return /<\/[a-zA-Z]/.test(t) ||
-            /<[a-zA-Z][^>]*\s[\w-]+(\s*=|\s|>)/.test(t);
-        };
-        const substantial = merged.filter(isSubstantial);
-        if (substantial.length >= 2) {
-          const chips = [];
-          let prose = "", p = 0;
-          merged.forEach((sp) => {
-            prose += text.slice(p, sp.start);
-            if (isSubstantial(sp)) prose += " ";
-            else {
-              prose += "\u0001" + chips.length + "\u0002";
-              chips.push(codeHtml(text.slice(sp.start, sp.end), sp.kind));
-            }
-            p = sp.end;
-          });
-          prose += text.slice(p);
-          for (let i = 0; i < 4; i++) {
-            prose = prose
-              .replace(/\s+/g, " ")
-              .replace(/\s+([,.;:!?])/g, "$1")
-              .replace(/([:;])\s*,/g, "$1")
-              .replace(/,\s*,/g, ",")
-              .replace(/,\s*\./g, ".")
-              .replace(/\s+và\s*\./g, ".")
-              .replace(/:\s+và\s+/g, ": ")
-              .replace(/\(\s+/g, "(").replace(/\s+\)/g, ")");
-          }
-          prose = prose.trim().replace(/^[,.;:]+\s*/, "");
-          let proseHtml = esc(prose).replace(/\n/g, "<br>");
-          chips.forEach((chip, i) => {
-            proseHtml = proseHtml.replace("\u0001" + i + "\u0002", chip);
-          });
-          const block = substantial.map((sp) => {
-            const t = text.slice(sp.start, sp.end).trim();
-            return sp.kind === "css" ? prettyCss(t)
-              : sp.kind === "sql" ? prettySql(t) : prettyHtml(t);
-          }).join("\n");
-          return proseHtml +
-            '<span class="code-block" role="code">' + esc(block) + "</span>";
-        }
-        let out = "", pos = 0;
+        /* Every code segment goes on its own line as a block, even a
+           single short tag/attribute mention: prose lead-in ends with a
+           colon, then the code block, then following prose on a new line. */
+        if (!merged.length)
+          return esc(text).replace(/\n/g, "<br>");
+        const parts = [];
+        let pos = 0;
         merged.forEach((sp) => {
-          out += esc(text.slice(pos, sp.start)).replace(/\n/g, "<br>");
-          out += codeHtml(text.slice(sp.start, sp.end), sp.kind);
+          const prose = text.slice(pos, sp.start).trim();
+          if (prose && !/^[,.;:!?]+$/.test(prose)) {
+            let lead = prose.replace(/\s+/g, " ").replace(/^[,.;:]\s*/, "");
+            if (!/[.:?!]$/.test(lead)) lead = lead.replace(/[,;]$/, "") + ":";
+            parts.push(esc(lead).replace(/\n/g, "<br>"));
+          }
+          const t = text.slice(sp.start, sp.end).trim();
+          const pretty = sp.kind === "css"
+              ? (/[{}]/.test(t) || (/:/.test(t) && /;/.test(t)) ? prettyCss(t) : t)
+            : sp.kind === "sql" ? prettySql(t) : prettyHtml(t);
+          parts.push('<span class="code-block" role="code">' + esc(pretty) + "</span>");
           pos = sp.end;
         });
-        return out + esc(text.slice(pos)).replace(/\n/g, "<br>");
+        const tail = text.slice(pos).trim();
+        if (tail && !/^[,.;:!?]+$/.test(tail)) parts.push(esc(tail.replace(/\s+/g, " ").replace(/^[,.;:]\s*/, "")).replace(/\n/g, "<br>"));
+        return parts.join("");
       }
 function veCauHoi() {
   var html = '';
