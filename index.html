@@ -355,13 +355,18 @@ function layDeDangChon() {
 function capNhatLop() {
   var testId = layDeDangChon();
   var sel = $('lop');
+  var lopDaChon = sel.value;
   sel.innerHTML = '';
+  var opt0 = document.createElement('option');
+  opt0.value = ''; opt0.textContent = '-- Chọn lớp --';
+  sel.appendChild(opt0);
   var ds = LOP_THEO_DE[testId];
   for (var i = 0; i < ds.length; i++) {
     var opt = document.createElement('option');
     opt.value = ds[i]; opt.textContent = ds[i];
     sel.appendChild(opt);
   }
+  if (lopDaChon && ds.indexOf(lopDaChon) >= 0) sel.value = lopDaChon;
 }
 
 var daKhoiTaoTrangThi = false;
@@ -447,6 +452,7 @@ function batDauLamBai() {
   var errBox = $('startError');
   errBox.classList.add('hidden');
   if (!hoTen) { errBox.textContent = 'Vui lòng nhập họ tên.'; errBox.classList.remove('hidden'); return; }
+  if (!lop) { errBox.textContent = 'Vui lòng chọn lớp.'; errBox.classList.remove('hidden'); $('lop').focus(); return; }
   vaoToanManHinh();
   var btn = $('btnStart');
   btn.disabled = true; btn.textContent = 'Đang tải đề...';
