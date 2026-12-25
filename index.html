@@ -223,10 +223,13 @@ var TEN_MA_DE = {
 var LETTERS = ['A', 'B', 'C', 'D'];
 var MAX_VIOLATIONS = 3;
 
-/* TẠM KHÓA ĐỀ THI (24/12/2026 theo yêu cầu giáo viên).
-   MỞ KHÓA: đổi true thành false ở dòng dưới, đồng thời đổi cờ DE_THI_DANG_KHOA
-   trong file cầu nối Drive Code-cuoi-HK1-Tin12-70-30-gs.txt thành false. */
-var DE_THI_DANG_KHOA = true;
+/* ĐỀ THI ĐANG MỞ (mở khóa 25/12/2026 theo yêu cầu giáo viên): học sinh vào thi
+   bình thường, không cần mật khẩu. Giáo viên vẫn khóa lại được bằng mật khẩu
+   (dòng "Giáo viên: khóa đề lại" trên màn hình chọn mã); máy chủ ghi trạng thái
+   khóa và trang này tự kiểm tra khi mở. Khóa cứng lâu dài: đổi false thành true
+   ở dòng dưới, đồng thời đổi cờ DE_THI_DANG_KHOA trong file cầu nối Drive
+   Code-cuoi-HK1-Tin12-70-30-gs.txt thành true. */
+var DE_THI_DANG_KHOA = false;
 
 var state = {
   testId: 'tin12-cuoi-hk1-m1',
@@ -420,13 +423,18 @@ function khoaLaiGV() {
   setTimeout(function () { location.reload(); }, 2000);
 }
 document.addEventListener('DOMContentLoaded', function () {
-  if (DE_THI_DANG_KHOA) {
-    $('screen-start').classList.add('hidden');
-    $('screen-locked').classList.remove('hidden');
-    kiemTraTrangThaiKhoa(function (res) { if (res && !res.locked) hienManHinhThi(); });
-    return;
-  }
-  khoiTaoTrangThi();
+  // Luôn hỏi máy chủ trạng thái khóa: giáo viên khóa lại bằng mật khẩu thì
+  // trang hiện thông báo khóa dù cờ DE_THI_DANG_KHOA đang là false.
+  $('screen-start').classList.add('hidden');
+  kiemTraTrangThaiKhoa(function (res) {
+    var khoa = DE_THI_DANG_KHOA ? !(res && !res.locked) : !!(res && res.locked);
+    if (khoa) {
+      DE_THI_DANG_KHOA = true;
+      $('screen-locked').classList.remove('hidden');
+      return;
+    }
+    hienManHinhThi();
+  });
 });
 
 /* ---------------- Bắt đầu làm bài ---------------- */
